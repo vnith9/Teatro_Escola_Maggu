@@ -1,0 +1,15 @@
+#Ambiente Virtual
+venv/
+
+#Python
+__pycache__/
+*.pyc
+
+#Arquivos de ambiente 
+.env
+
+#VS Code
+.vscode/
+
+#Sistema Linux
+*.log
