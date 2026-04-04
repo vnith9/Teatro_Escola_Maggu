@@ -13,3 +13,6 @@ __pycache__/
 
 #Sistema Linux
 *.log
+
+#Lógica
+logica.md
