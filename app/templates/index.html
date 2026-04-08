@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
@@ -29,108 +29,116 @@
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
           crossorigin="anonymous">
 
-     <!--Google Fonts-->
-     <link rel="preconnect"
+    <!--Google Fonts-->
+    <link rel="preconnect"
            href="https://fonts.googleapis.com">
-     <link rel="preconnect"
+    <link rel="preconnect"
            href="https://fonts.gstatic.com" crossorigin>
-     <link rel="stylesheet"
+    <link rel="stylesheet"
            href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lato:wght@400;700;900&display=swap">
 
-     <!--Bootstrap Icons-->
-     <link rel="stylesheet"
+    <!--Bootstrap Icons-->
+    <link rel="stylesheet"
            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-     <!--Meu CSS-->
-     <link rel="stylesheet"
+    <!--Meu CSS-->
+    <link rel="stylesheet"
            href="{{ url_for('static', filename='css/style.css') }}">
- </head>
+</head>
 
- <body>
+<body>
 
-     <!-- Navbar - Barra de navegação no topo --> 
-     <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="navbar-principal">
-         <div class ="container-fluid">
+    <!-- Navbar - Barra de navegação no topo --> 
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="navbar-principal">
+        <div class ="container-fluid">
               
-             <!--Logo/Nome do projeto-->     
-             <a class="navbar-brand" href="#inicio">
-                 <img src="{{ url_for('static', filename='img/icone_maggu.png') }}"
-                      alt="Teatro Escola Maggu"
-                      class="logo-navbar">
-             </a>
+            <!--Logo/Nome do projeto-->     
+            <a class="navbar-brand" href="#inicio">
+                <img src="{{ url_for('static', filename='img/icone_maggu.png') }}"
+                    alt="Teatro Escola Maggu"
+                    class="logo-navbar">
+            </a>
 
-             <!--Botão Hambúrguer (Aparece só no celular)-->
-             <button class="navbar-toggler" type="button"
-                     data-bs-toggle="collapse"   
-                     data-bs-target="#menu-nav">
-                 <span class="navbar-toggler-icon"></span> 
-             </button>
+            <!--Botão Hambúrguer (Aparece só no celular)-->
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"   
+                    data-bs-target="#menu-nav">
+                <span class="navbar-toggler-icon"></span> 
+            </button>
 
-             <!--Links do menu-->
-             <div class="collapse navbar-collapse" id="menu-nav">
-                 <ul class="navbar-nav ms-auto gap-1">
-                     <li class="nav-item"><a class="nav-link" href="#sobre">Sobre</a></li>
-                     <li class="nav-item"><a class="nav-link" href="#oficinas">Oficinas</a></li>
-                     <li class="nav-item"><a class="nav-link" href="#galeria">Galeria</a></li>
+            <!--Links do menu-->
+            <div class="collapse navbar-collapse" id="menu-nav">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item"><a class="nav-link" href="#sobre">Sobre</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#oficinas">Oficinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#galeria">Galeria</a></li>
 
-                     <!--Botão Contato-WhatsApp-->
-                     <li class="nav-item ms-2">
-                         <a class="btn-contato-nav" 
-                            href="https://wa.me/558288496148"
-                            target="_blank">
-                             Contato
-                         </a>
-                     </li>
+                    <!--Botão Contato-WhatsApp-->
+                    <li class="nav-item ms-2">
+                        <a class="btn-contato-nav" 
+                           href="https://wa.me/558288496148"
+                           target="_blank">Contato</a>
+                    </li>
 
-                     <!--Botão de localização-->
-                     <li class="nav-item ms-2">
-                         <a class="btn-localizacao-nav"
-                            href="https://maps.app.goo.gl/m54hK2ALnipyoiWR8"
-                            target="_blank">
-                            <i class="bi bi-geo-alt-fill"></i>
-                         </a>
-                     </li>
-                 </ul>
-             </div>
+                    <!--Botão de Localização-->
+                    <li class="nav-item ms-2">
+                        <a class="btn-localizacao-nav"
+                           href="https://maps.app.goo.gl/m54hK2ALnipyoiWR8"
+                           target="_blank">
+                           <i class="bi bi-geo-alt-fill"></i>
+                        </a>
+                    </li>
 
-         </div>
-     </nav>
+                    <!--Botão de Login-->
+                    <li class="nav-item ms-2">
+                        <a class="btn-login-nav"
+                           href="{{ url_for('login') }}">
+                           <i class="bi bi-person-fill"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
 
-     <section id ="hero">
+        </div>
+    </nav>
 
-         <img src="{{hero_image}}" alt="Teatro Escola Maggu" id ="hero-img">
-     </section>
+    <section id ="hero">
+
+        <img src="{{ url_for('static', filename='img/icone_maggu.png') }}" alt="Teatro Escola Maggu" id="hero-img">
+    </section>
      
-     <section id ="destaques">
-         <div class ="container-fluid px-0">
+    <section id ="destaques">
+        <div class ="container-fluid px-0">
             
-             <h2 class="titulo-secao">Destaques</h2>
+            <h2 class="titulo-secao">Destaques</h2>
 
-             <div id ="carroselMaggu" class="carousel slide carrosel-maggu"
-                  data-bs-ride="carousel"
-                  data-bs-interval="4000">
+            <div id ="carroselMaggu" class="carousel slide carrosel-maggu"
+                 data-bs-ride="carousel"
+                 data-bs-interval="4000">
 
-                 <div class="carousel-indicators">
-                     <button type="button"
-                             data-bs-target="carroselMaggu"
-                             data-bs-slide-to="0"
-                             class="active">
-                     </button>
-                     <button type="button"
-                             data-bs-target="carroselMaggu"
-                             data-bs-slide-to="1"
-                             class="active">
-                     </button>
+                <div class="carousel-indicators">
+                    <button type="button"
+                            data-bs-target="#carroselMaggu"
+                            data-bs-slide-to="0"
+                            class="active">
+                    </button>
+                    <button type="button"
+                            data-bs-target="#carroselMaggu"
+                            data-bs-slide-to="1"
+                            class="active">
+                    </button>
                              
-                 </div>
-                
                 </div>
-         </div>
+                
+            </div>
+        </div>
 
-     </section>
+    </section>
 
-     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-YvpcrYf0tY3lHB60NNkmXc4s9bIOgUxi8T/jzmFH5egMrIJqiIHBVn7JvMjBpb"
             crossorigin="anonymous">
-     </script>
- </body>
+    </script>
+</body>
+
+</html>

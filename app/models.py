@@ -1,0 +1,18 @@
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
+
+db = SQLAlchemy()
+
+class Admin(db.Model, UserMixin):
+    __tablename__ ="admins"
+
+    id       = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password = db.Column(db.String(200), nullable=False)
+
+    def set_password(self, senha):
+        self.password = generate_password_hash(senha)
+
+    def check_password(self, senha):
+        return check_password_hash(self.password, senha)
