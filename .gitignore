@@ -19,3 +19,10 @@ logica.md
 
 #db
 instance/
+
+#Uploads do admin
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+#CLAUDE.md
+CLAUDE.md

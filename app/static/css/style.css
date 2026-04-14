@@ -6,6 +6,7 @@
     --vermelho: #8B0000;
 }
 
+/*Navbar*/
 #navbar-principal {
     background-color: #f7a833;
     border-bottom: 4px solid #000000;
@@ -85,25 +86,21 @@
     transform: translateY(-2px);
 }
 
+
+/*Seção Hero*/
+
 #hero {
     width: 100%;
     height: 90vh;                /* ← o espaço fixo que você define */
-    background-color: #1A1A1A;  /* fundo para quando sobrar espaço */
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background-color: var(--preto);  /* fundo para quando sobrar espaço */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+@media (max-width: 768px) {
+    #hero { height: 60vh; }
 }
 
-#hero-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; 
-    object-position: center;
-    display: block;
-}
-
-
-/* Área Admin */
 
 /* Login */
 
@@ -169,7 +166,7 @@
     background-color: #c94415;
 }
 
-.alerta-erro {
+.alerta-erro-login {
     background-color: #8B0000;
     color: #fff;
     border: none;
@@ -179,4 +176,279 @@
     font-size: 0.9rem;
     text-align: center;
     font-weight: 600;
+}
+
+.logo-voltar-home {
+    height: 75px;
+    width:auto;
+    filter: drop-shadow(0px 0px 6px rgba(255, 255, 255, 0.9));
+}
+
+.voltar-home-logo-link {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.25s;
+}
+
+.voltar-home-logo-link:hover {
+    opacity:1.0;
+}
+
+
+/* Painel Admin */
+
+.pagina-admin {
+    display: flex;
+    background-color: #111;
+    color: #F5F0F8;
+    min-height: 100vh;
+    font-family: 'Lato', sans-serif;
+}
+
+/* --- Sidebar --- */
+
+.admin-sidebar {
+    width: 220px;
+    min-width: 220px;
+    background-color: #1A1A1A;
+    border-right: 2px solid #2A2A2A;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}   
+
+.sidebar-topo {
+    padding: 1.5rem 1.2rem 1rem;
+    border-bottom: 1px solid #2A2A2A;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-titulo {
+    color: var(--amarelo);
+    font-size: 1.2rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+
+.voltar-home-logo-link-admin {
+    opacity: 1;
+    transition: opacity 0.25s;
+    padding-right: 2rem;
+    margin-left: -0.5rem;
+}
+
+.voltar-home-logo-link-admin:hover {
+    opacity: 0.75;
+}
+
+.logo-sidebar{
+    height: 65px;
+    width: auto;
+    filter: drop-shadow(0px 0px 6px rgba(255, 255, 255, 0.9));
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 1rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-btn {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    text-align: center;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    width: 100%;
+}
+
+.sidebar-btn:hover {
+    background-color: #2a2a2a;
+    color: #F5F0E8;
+}
+
+.sidebar-btn.ativo {
+    background-color: var(--laranja);
+    color: #fff;
+}
+
+.sidebar-rodape {
+    padding: 1rem 1.2rem;
+    border-top: 2px solid #2a2a2a;
+}
+
+.btn-sair {
+    display: block;
+    text-align: center;
+    background-color: transparent;
+    border: 2px solid var(--vermelho);
+    color: var(--vermelho);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.btn-sair:hover {
+    background-color: var(--vermelho);
+    color: #fff;
+}
+
+/* --- Conteúdo principal --- */
+
+.admin-main {
+    flex: 1;                     /* Ocupa todo o espaço restante à direita da sidebar */
+    overflow-y: auto;
+}
+
+.admin-topbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 10px 24px;
+    border-bottom: 1px solid #2A2A2A;
+    background-color: #1A1A1A;
+}
+
+.admin-usuario {
+    color: #FFC107;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Cada seção começa escondida por padrão. */
+.painel-secao {
+    display: none;
+}
+
+/* Só aparece a seção que receber a classe ativo. */
+.painel-secao.ativo {
+    display: block;
+}
+
+.subtitulo-admin {
+    color: var(--laranja);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #2a2a2a;
+    padding-left: 1rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.card-admin {
+    background-color: #1e1e1e;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-left: 1.5rem;
+    max-width: 640px;            /* Evita que formulários fiquem largos demais */
+}
+
+.label-admin {
+    color: #aaa;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    display: block;
+}
+
+.sem-imagem {
+    color: #949494;
+    font-style: italic;
+    font-size: 0.9rem;
+}
+
+.dica-admin {
+    color: #949494;
+    font-size: 0.8rem;
+    display: block;
+    margin-top: 4px;
+}
+
+.preview-imagem {
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 2px solid #2a2a2a;
+    display: block;
+}
+
+.input-admin {
+    background-color: #111;
+    border: 1px solid #444;
+    color: #F5F0E8;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.input-admin:focus {
+    outline: none;
+    border-color: var(--laranja);
+    box-shadow: 0 0 0 0.2rem rgba(232, 82, 26, 0.25);
+}
+
+.btn-salvar {
+    background-color: var(--laranja);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-salvar:hover {
+    background-color: #c94415;
+}
+
+/* Alertas flash */
+.alerta-admin {
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    max-width: 640px;
+}
+
+.alerta-sucesso {
+    background-color: #1a3a1a;
+    border: 1px solid #2d6a2d;
+    color: #7ecf7e;
+}
+
+.alerta-erro {
+    background-color: #3a1a1a;
+    border: 1px solid #6a2d2d;
+    color: #cf7e7e;
 }

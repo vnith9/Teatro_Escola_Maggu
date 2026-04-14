@@ -33,18 +33,25 @@
 </head>
 
 <body class="pagina-login">
+
+    <a href="/" class="voltar-home-logo-link">
+        <img src="{{ url_for('static', filename='img/icone_maggu.png') }}"
+            alt="Teatro Escola Maggu"
+            class="logo-voltar-home">
+    </a>
+
     <div class="card-login">
         <h1>Tela de Login</h1>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for categoria, mensagem in messages %}
-                    <div class="alerta-erro">{{ mensagem }}</div>
+                    <div class="alerta-erro-login">{{ mensagem }}</div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
 
-        <form method="POST" action="/login"> <!--Forma segura de enviar o formulário-->
+        <form method="POST" action="{{ url_for('login') }}"> <!--Forma segura de enviar o formulário-->
             <div class="mb-3">
                 <label for="username" class="form-label">Usuário</label>
                 <input type="text"

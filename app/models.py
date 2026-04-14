@@ -16,3 +16,10 @@ class Admin(db.Model, UserMixin):
 
     def check_password(self, senha):
         return check_password_hash(self.password, senha)
+
+class Configuracao(db.Model):
+    __tablename__ ="Configuracoes"
+
+    id       = db.Column(db.Integer, primary_key=True)
+    chave    = db.Column(db.String(100), unique=True, nullable=False)
+    valor    = db.Column(db.Text)

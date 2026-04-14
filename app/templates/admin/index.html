@@ -19,9 +19,114 @@
 </head>
 
 <body class="pagina-admin">
-        <h1 class="titulo-admin">Painel Admin</h1>
-        <p>Logado como: <strong>{{ current_user.username }}</strong></p>
-        <a href="{{ url_for('logout') }}" class="link-sair">Sair</a>
+
+      <!--SIDEBAR-->
+      <aside class="admin-sidebar">
+
+            <div class="sidebar-topo">
+                  <div class="d-flex align-items-center gap-2">
+                        <a href="/" class="voltar-home-logo-link-admin">
+                              <img src="{{ url_for('static', filename='img/icone_maggu.png') }}"
+                              alt="Teatro Escola Maggu"
+                              class="logo-sidebar">
+                        </a>
+                        <span class="sidebar-titulo">Painel Admin</span>
+                  </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                  <button class="sidebar-btn ativo" onclick="mostrarSecao('hero', event)">
+                        Página inicial
+                  </button>
+            </nav>
+
+            <div class="sidebar-rodape">
+                  <a href="{{ url_for('logout') }}" class="btn-sair">Sair</a>
+            </div>
+
+      </aside>
+
+      <main class="admin-main">
+            <div class="admin-topbar">
+                  <span class="admin-usuario">Usuário: {{ current_user.username }}</span>
+            </div>
+            
+            <!--Mensagens flash-->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                        {% for categoria, mensagem in messages %}
+                              <div class="alerta-admin alerta-{{ categoria }} mb-3">
+                                    {{ mensagem }}
+                              </div>
+                        {% endfor %}
+                  {% endif %}
+            {% endwith %}
+
+      
+            <!--As seções. Vão ser trocadas de acordo com o clique-->                  
+      
+            <div id="hero" class="painel-secao ativo">
+                  <h2 class="subtitulo-admin">Página inicial - Imagem de fundo</h2>
+                  <div class="card-admin">
+
+                        {% if config.get("hero_img") %}
+                              <div class="mb-3">
+                                    <p class="label-admin">Imagem atual:</p>
+                                    <img src="{{ url_for('static', filename=config['hero_img']) }}"
+                                          alt="Imagem atual"
+                                          class="preview-imagem">
+                              </div>
+                        {% else %}
+                        <p class="sem-imagem mb-3">Nenhuma imagem definida ainda.</p>
+                        {% endif %}
+            
+                        <form action="{{ url_for('admin_upload_imagem') }}"
+                              method="POST"
+                              enctype="multipart/form-data">
+                                 
+                              <!--Enviando informações sobre a seção, chave e largura-->
+                              <input type="hidden" name="secao" value="hero">
+                              <input type="hidden" name="chave" value="hero_img">
+                              <input type="hidden" name="largura" value="1920">
+
+                              <div class="mb-3">
+                                    <label class="label-admin">Nova imagem de fundo</label>
+                                    <input type="file"
+                                          name="imagem"
+                                          accept="image/*"
+                                          class="input-admin d-block mt-1"
+                                          required>
+                                    <small class="dica-admin">Aceita imagens do tipo JPG, PNG ou WebP. Será convertido automaticamente.</small>
+                              </div>
+
+                              <button type="submit" class="btn-salvar">Salvar imagem como principal</button>
+
+                        </form>
+                  </div>
+            </div> 
+
+      </main>
+      
+      <script>
+            //Esconde tudo
+            function mostrarSecao(id, event) {
+            document.querySelectorAll(".painel-secao").forEach(function(painel) {
+                painel.classList.remove("ativo");
+            });
+            //Remove ativo de todos os botões
+            document.querySelectorAll(".sidebar-btn").forEach(function(btn) {
+                btn.classList.remove("ativo");
+            });
+            //Mostra a seção correta e adiciona ativo no botão clicado
+            document.getElementById(id).classList.add("ativo");
+            event.currentTarget.classList.add("ativo");
+        }
+      </script>
+
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc4s9bIOgUxi8T/jzmr10jL4d0b9Hmm7ovWNRKpNKgBZ"
+        crossorigin="anonymous"></script>
+
 </body>
 
 
