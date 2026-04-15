@@ -337,6 +337,21 @@
     letter-spacing: 1px;
 }
 
+.btn-topbar-alterar-senha {
+    color: #aaa;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    text-decoration: none;
+    margin-left: 16px;
+    transition: color 0.2s;
+}
+
+.btn-topbar-alterar-senha:hover {
+    color: var(--laranja);
+}
+
 /* Cada seção começa escondida por padrão. */
 .painel-secao {
     display: none;
@@ -384,7 +399,7 @@
     font-size: 0.9rem;
 }
 
-.dica-admin {
+.dica {
     color: #949494;
     font-size: 0.8rem;
     display: block;
@@ -451,4 +466,22 @@
     background-color: #3a1a1a;
     border: 1px solid #6a2d2d;
     color: #cf7e7e;
+}
+
+/* Seta de voltar - página alterar senha */
+
+.btn-voltar-admin {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    color: #AAA;
+    font-size: 2.5rem;
+    padding: 5px 10px;
+    transition: color 0.2s, transform 0.2s;
+    z-index: 100;
+}
+
+.btn-voltar-admin:hover {
+    color: var(--laranja);
+    transform: translateX(-3px);
 }

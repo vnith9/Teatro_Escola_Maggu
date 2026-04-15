@@ -49,6 +49,9 @@
       <main class="admin-main">
             <div class="admin-topbar">
                   <span class="admin-usuario">Usuário: {{ current_user.username }}</span>
+                  <a href="{{ url_for('admin_alterar_senha') }}" class="btn-topbar-alterar-senha">
+                        Alterar Senha
+                  </a>
             </div>
             
             <!--Mensagens flash-->
@@ -96,7 +99,7 @@
                                           accept="image/*"
                                           class="input-admin d-block mt-1"
                                           required>
-                                    <small class="dica-admin">Aceita imagens do tipo JPG, PNG ou WebP. Será convertido automaticamente.</small>
+                                    <small class="dica">Aceita imagens do tipo JPG, PNG ou WebP. Será convertido automaticamente.</small>
                               </div>
 
                               <button type="submit" class="btn-salvar">Salvar imagem como principal</button>

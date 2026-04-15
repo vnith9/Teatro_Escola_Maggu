@@ -143,6 +143,35 @@ def admin_upload_imagem():
     flash ("Imagem atualizada!", "sucesso")
     return redirect(url_for("admin_painel"))
 
+#--- Página de alterar senha do admin ---#
+
+@app.route("/admin/alterar_senha", methods=["GET", "POST"])
+@login_required
+def admin_alterar_senha():
+    if request.method == "POST":
+        senha_atual = request.form.get("senha_atual")
+        senha_nova = request.form.get("senha_nova")
+        confirmar_senha = request.form.get("confirmar_senha")
+
+        if not current_user.check_password(senha_atual):
+            flash("Senha atual incorreta.", "erro")
+            return render_template("admin/alterar_senha.html")
+    
+        if senha_nova != confirmar_senha:
+            flash("A nova senha e a confirmação não coincidem.", "erro")
+            return render_template("admin/alterar_senha.html")
+    
+        if len(senha_nova) < 6:
+            flash("A nova senha deve ter pelo menos 6 caracteres.", "erro")
+            return render_template("admin/alterar_senha.html")
+    
+        current_user.set_password(senha_nova)
+        db.session.commit()
+        flash("Senha alterada com sucesso!", "sucesso")
+        return redirect(url_for("admin_painel"))
+    return render_template("admin/alterar_senha.html")
+    
+
 
 #--- --- --- --- --- ---#
 
