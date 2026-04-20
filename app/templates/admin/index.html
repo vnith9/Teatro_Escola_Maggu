@@ -35,9 +35,14 @@
             </div>
 
             <nav class="sidebar-nav">
-                  <button class="sidebar-btn ativo" onclick="mostrarSecao('hero', event)">
+                  <button class="sidebar-btn ativo" data-secao="hero" onclick="mostrarSecao('hero', event)">
                         Página inicial
                   </button>
+
+                  <button class="sidebar-btn" data-secao="destaques" onclick="mostrarSecao('destaques', event)">
+                        Destaques
+                  </button>
+
             </nav>
 
             <div class="sidebar-rodape">
@@ -106,7 +111,131 @@
 
                         </form>
                   </div>
-            </div> 
+            </div>
+            
+            <div id="destaques" class="painel-secao">
+                  <h2 class="subtitulo-admin">Destaques</h2>
+
+                  <!--Texto introdutório-->
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Título principal</h3>
+                        <form action="{{ url_for('admin_destaques_salvar_texto') }}" method="POST">
+                              <div class="mb-3">
+                                    <label class="label-admin">Título ou primeiro texto.</label>
+                                    <textarea name="texto"
+                                          class="input-admin mt-1"
+                                          rows="3"
+                                          placeholder="">{{ config.get("destaques_titulo", "") }}</textarea>
+                                    <small class="dica">Deixe em branco para ocultar.</small>
+                              </div>
+                              <button type="submit" class="btn-salvar">Salvar texto</button>
+                        </form>
+                  </div>
+            
+
+                  <!--Adicionar destaque-->
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Adicionar destaque</h3>
+                        {% if destaques|length >= 5 %}
+                        <p class="sem-imagem">Limite de 5 destaques atingidos. Remova um antes de adicionar outro.</p>
+                        {% else %}
+                        <form action="{{ url_for('admin_destaques_adicionar') }}" method="POST" enctype="multipart/form-data">
+                              <div class="mb-3">
+                                    <label class="label-admin">Imagem</label>
+                                    <input type="file" name="imagem" accept="image/*"
+                                          class="input-admin d-block mt-1" required>
+                                    <small class="dica">Aceita JPG, PNG ou WebP. Convertido automaticamente.</small>                         
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Sobretítulo (Irá aparecer ao lado da imagem, encima do título)</label>
+                                    <input type="text" name="sobretitulo" class="input-admin mt-1"
+                                          placeholder="">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Título (Irá aparecer ao lado da imagem, abaixo do sobretítulo)</label>
+                                    <input type="text" name="titulo" class="input-admin mt-1"
+                                          placeholder="">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Texto descritivo, irá aparecer abaixo do título.</label>
+                                    <textarea name="texto" class="input-admin mt-1" rows="4"
+                                          placeholder=""></textarea>
+                              </div>
+                              <button type="submit" class="btn-salvar">Adicionar destaque</button>
+                        </form>
+                        {% endif %}
+                  </div>
+
+                  <!--Destaques existentes-->
+                  {% if destaques %}
+                  <div class="card-admin card-admin-lista">
+                        <h3 class="card-admin-subtitulo">Destaques no slide</h3>
+                        {% for destaque in destaques %}
+                        <div class="destaque-admin-item">
+                              <div class="d-flex gap-3 align-items-start mb-2">
+                                    <img src="{{ url_for('static', filename=destaque.imagem) }}"
+                                    alt="Destaque"
+                                    class="destaque-admin-preview">
+                                    <div class="flex-grow-1">
+                                          {% if destaque.titulo %}
+                                          <p style="font-weight:700; color:#F5F0E8; font-size:0.9rem; margin-bottom:2px;">{{ destaque.titulo }}</p>
+                                          {% endif %}
+                                          {% if destaque.sobretitulo %}
+                                          <p style="font-size:0.78rem; color:var(--amarelo); margin-bottom:4px;">{{ destaque.sobretitulo }}</p>
+                                          {% endif %}
+                                          {% if destaque.texto %}
+                                          <p class="destaque-admin-texto">{{ destaque.texto[:80] }}{% if destaque.texto|length > 80 %}...{% endif %}</p>
+                                          {% endif %}
+                                          <div class="d-flex gap-2 mt-2">
+                                                <button class="btn-editar-destaque"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#edit-destaque-{{ destaque.id }}">Editar</button>
+                                          </div>
+                                          <form action="{{ url_for('admin_destaques_remover', destaque_id=destaque.id) }}" method="POST"
+                                                onsubmit="return confirm('Remover este destaque?')">
+                                                <button type="submit" class="btn-remover-destaque">Remover</button>
+                                          </form>
+                                    </div>
+                              </div>
+                        </div>
+                        <div id="edit-destaque-{{ destaque.id }}" class="collapse">
+                              <form action="{{ url_for('admin_destaques_editar', destaque_id=destaque.id) }}"
+                                    method="POST"
+                                    enctype="multipart/form-data"
+                                    class="edit-form-destaque">
+                                    <div class="mb-2">
+                                          <label class="label-admin">Nova imagem (Opcional)</label>
+                                          <input type="file" name="imagem" accept="image/*"
+                                                class="input-admin d-block mt-1">
+                                    </div>
+                                    <div class="mb-2">
+                                          <label class="label-admin">Sobretítulo</label>
+                                          <input type="text" name="sobretitulo" class="input-admin mt-1"
+                                                value="{{ destaque.sobretitulo }}">
+                                    </div>
+                                    <div class="mb-2">
+                                          <label class="label-admin">Título</label>
+                                          <input type="text" name="titulo" class="input-admin mt-1"
+                                                value="{{ destaque.titulo }}">
+                                    </div>
+                                    <div class="mb-2">
+                                          <label class="label-admin">Texto</label>
+                                          <textarea name="texto" class="input-admin mt-1"
+                                                rows="4">{{ destaque.texto }}</textarea>
+                                    </div>
+                                    <button type="submit" class="btn-salvar">Salvar alterações</button>
+                              </form>
+                        </div>
+                        {% if not loop.last %}<hr class="divisor-admin">{% endif %}
+                        {% endfor %}
+                  </div>
+                  {% else %}
+                  <div class="card-admin">
+                        <p class="sem-imagem">Nenhum destaque adicionado ainda.</p>
+                  </div>
+                  {% endif %}
+            
+            </div>
 
       </main>
       
@@ -124,10 +253,24 @@
             document.getElementById(id).classList.add("ativo");
             event.currentTarget.classList.add("ativo");
         }
+
+            //Ativa a seção certa após redirect com ?secao=..
+            (function() {
+                  var params = new URLSearchParams(window.location.search);
+                  var secao = params.get("secao");
+                  if (!secao) return;
+                  var painel = document.getElementById(secao);
+                  if (!painel) return;
+                  document.querySelectorAll(".painel-secao").forEach(function(p) { p.classList.remove("ativo"); });
+                  document.querySelectorAll(".sidebar-btn").forEach(function(b) { b.classList.remove("ativo"); });
+                  painel.classList.add("ativo");
+                  var btn = document.querySelector(".sidebar-btn[data-secao='" + secao + "']");
+                  if (btn) btn.classList.add("ativo");
+            })();
       </script>
 
       <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc4s9bIOgUxi8T/jzmr10jL4d0b9Hmm7ovWNRKpNKgBZ"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
 
 </body>

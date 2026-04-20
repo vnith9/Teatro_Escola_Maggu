@@ -6,6 +6,8 @@
     --vermelho: #8B0000;
 }
 
+/*--------- Página Inicial ---------*/
+
 /*Navbar*/
 #navbar-principal {
     background-color: #f7a833;
@@ -87,22 +89,111 @@
 }
 
 
-/*Seção Hero*/
+/*--- Seção Hero (Página Inicial) ---*/
 
-#hero {
+section#hero {
     width: 100%;
     height: 90vh;                /* ← o espaço fixo que você define */
     background-color: var(--preto);  /* fundo para quando sobrar espaço */
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    border-bottom: 2px solid var(--laranja);
 }
 @media (max-width: 768px) {
-    #hero { height: 60vh; }
+    section#hero { height: 60vh; }
 }
 
+/*--- Seção Destaques (Página Inicial) ---*/
 
-/* Login */
+section#destaques {
+    background-color: var(--preto);
+    padding: 2rem 0 3rem;
+}
+
+.titulo-secao {
+    color: var(--amarelo);
+    font-size: 2rem;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing:  3px;
+    text-align: center;
+    padding-bottom: 2rem;
+}
+
+.destaques-subtexto {
+    color: #aaa;
+    text-align: center;
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    padding: 0 1rem;
+}
+
+.destaque-slide {
+    min-height: 420px;
+}
+
+.destaque-img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+}
+
+.destaque-texto-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    padding: 2rem 6rem 2rem 2rem;
+    background-color: #1A1A1A;
+    overflow: hidden;
+}
+
+.destaque-sobretitulo {
+    color: var(--amarelo);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+}
+
+.destaque-titulo {
+    color: var(--branco);
+    font-size: 2rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    margin-bottom: 2rem;
+
+}
+
+.destaque-texto {
+    color: var(--branco);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+@media (min-width: 768px) {
+    #carroselDestaques .carousel-control-next {
+        right: 41.67%;
+        width: 7%;
+    }
+    #carroselDestaques .carousel-indicators {
+        right: 55%;
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .destaque-img   { height: 260px; }
+    .destaque-texto-col { padding: 1.5rem; }
+}
+
+/*---------------------------------------*/
+/*----------- Página de Login -----------*/
 
 .pagina-login {
     display: flex;
@@ -198,13 +289,13 @@
 }
 
 
-/* Painel Admin */
+/*------------- Painel Admin ---------------*/
 
 .pagina-admin {
     display: flex;
     background-color: #111;
     color: #F5F0F8;
-    min-height: 100vh;
+    height: 100vh;
     font-family: 'Lato', sans-serif;
 }
 
@@ -387,8 +478,7 @@
 .label-admin {
     color: #aaa;
     font-size: 0.82rem;
-    font-weight: 600;
-    text-transform: uppercase;
+    font-weight: 700;
     margin-bottom: 0.4rem;
     display: block;
 }
@@ -468,7 +558,82 @@
     color: #cf7e7e;
 }
 
-/* Seta de voltar - página alterar senha */
+/* ----Seção Destaques (Painel Admin) ---- */
+
+.card-admin-subtitulo {
+    color: var(--amarelo);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+}
+
+.destaque-admin-item {
+    padding: 0.5rem 0;
+}
+
+.destaque-admin-preview {
+    width: 90px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #2A2A2A;
+    flex-shrink: 0;
+}
+
+.btn-editar-destaque {
+    background: none;
+    border: 1px solid #444;
+    color: #AAA;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-editar-destaque:hover {
+    border-color: var(--laranja);
+    color: var(--laranja);
+}
+
+.btn-remover-destaque {
+    background: none;
+    border: none;
+    color: var(--vermelho);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 0;
+    cursor: pointer;
+    transition: color 0.2s;
+    margin-top: 4px;
+}
+
+.btn-remover-destaque:hover {
+    color: #ff4444;
+}
+
+.edit-form-destaque {
+    background-color: #111;
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.divisor-admin {
+    border-color: #2a2a2a;
+    margin: 0.75rem 0;
+}
+
+/*------------ Página alterar senha ------------*/
 
 .btn-voltar-admin {
     position: fixed;

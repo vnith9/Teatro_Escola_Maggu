@@ -36,23 +36,24 @@
                 {% endfor %}
             {% endif %}
         {% endwith %}
-
+        
+        <!--Formulário para alterar senha-->            
         <form method="POST" action="{{ url_for('admin_alterar_senha') }}">
 
             <div class="mb-3">
-                <label class="form-label">Senha atual</label>
-                <input type="password" name="senha_atual" class="form-control" required>
+                <label for="senha_atual" class="form-label">Senha atual</label>
+                <input type="password" id="senha_atual" name="senha_atual" class="form-control" required>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Nova Senha</label>
-                <input type="password" name="senha_nova" class="form-control" required>
+                <label for="senha_nova" class="form-label">Nova Senha</label>
+                <input type="password" id="senha_nova" name="senha_nova" class="form-control" required>
                 <small class="dica">A senha deve ter no mínimo 6 caracteres.</small>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Confirmar nova senha</label>
-                <input type="password" name="confirmar_senha" class="form-control" required>
+                <label for="confirmar_senha" class="form-label">Confirmar nova senha</label>
+                <input type="password" id="confirmar_senha" name="confirmar_senha" class="form-control" required>
             </div>
 
             <button type="submit" class="btn-entrar mt-2">Salvar nova senha</button>

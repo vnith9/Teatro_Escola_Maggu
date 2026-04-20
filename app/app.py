@@ -13,7 +13,7 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///maggu.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-from models import db, Admin, Configuracao
+from models import db, Admin, Configuracao, ItemDestaque
 db.init_app(app)
 
 login_manager = LoginManager() #Cria o gerente de login, liga na aplicação e redireciona se não estiver logado.
@@ -78,8 +78,9 @@ def salvar_config(chave, valor):
 
 @app.route("/")
 def home():
-    config = {c.chave: c.valor for c in Configuracao.query.all()} #Pega as configurações da tabela Configuracao
-    return render_template("index.html", config=config)
+    config = {c.chave: c.valor for c in Configuracao.query.all()} #Pega as configurações da tabela Configuracao.
+    destaques= ItemDestaque.query.order_by(ItemDestaque.ordem, ItemDestaque.id).all()
+    return render_template("index.html", config=config, destaques=destaques)
 
 #--- Login / Logout ---#
 @app.route("/login", methods=["GET", "POST"])
@@ -115,9 +116,10 @@ def logout():
 @login_required
 def admin_painel():
     config = {c.chave: c.valor for c in Configuracao.query.all()}
-    return render_template("admin/index.html", config=config)
+    destaques = ItemDestaque.query.order_by(ItemDestaque.ordem, ItemDestaque.id).all()
+    return render_template("admin/index.html", config=config, destaques=destaques)
 
-#Rota que recebe o upload do hero
+#---/ Seção Hero /---#
 @app.route("/admin/upload-imagem", methods=["POST"])
 @login_required
 def admin_upload_imagem():
@@ -139,13 +141,116 @@ def admin_upload_imagem():
             flash("Formato de imagem inválido. Use JPG, PNG, ou WebP.", "erro")
         return redirect(url_for("admin_painel"))
     
+    config_atual = Configuracao.query.filter_by(chave=chave).first()
+    if config_atual and config_atual.valor:
+        caminho_antigo = os.path.join(app.root_path, "static", config_atual.valor)
+        if os.path.exists(caminho_antigo):
+            os.remove(caminho_antigo)
+
     salvar_config(chave, caminho)
     flash ("Imagem atualizada!", "sucesso")
     return redirect(url_for("admin_painel"))
 
+#---/ Seção Destaques /---#
+
+@app.route("/admin/destaques/salvar-texto", methods=["POST"])
+@login_required
+def admin_destaques_salvar_texto():
+    texto = request.form.get("texto", "").strip()
+    salvar_config("destaques_titulo", texto)
+    flash("Texto atualizado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="destaques"))
+
+@app.route("/admin/destaques/adicionar", methods=["POST"])
+@login_required
+def admin_destaques_adicionar():
+    if ItemDestaque.query.count() >= 5:
+        flash("Limite de 5 destaques atingido. Remova um antes de adicionar outro.", "erro")
+        return redirect(url_for("admin_painel", secao="destaques"))
+
+    sobretitulo = request.form.get("sobretitulo", "").strip()
+    titulo = request.form.get("titulo", "").strip()
+    texto = request.form.get("texto", "").strip()
+    caminho, erro = salvar_imagem(request.files.get("imagem"), "destaque")
+
+    if caminho is None:
+        if erro == "vazio":
+            flash("Selecione uma imagem.", "erro")
+        elif erro == "corrompida":
+            flash("Imagem corrompida", "erro")
+        else:
+            flash("Formato inválido. Use JPG, PNG, ou WebP.", "erro")
+        return redirect(url_for("admin_painel", secao="destaques"))
+    
+    max_ordem= db.session.query(db.func.max(ItemDestaque.ordem)).scalar() or 0
+    novo = ItemDestaque(imagem=caminho, sobretitulo=sobretitulo, titulo=titulo, texto=texto, ordem=max_ordem + 1)
+    db.session.add(novo)
+    db.session.commit() 
+    flash("Destaque adicionado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="destaques"))
+
+@app.route("/admin/destaques/<int:destaque_id>/editar", methods=["POST"])
+@login_required
+def admin_destaques_editar(destaque_id):
+    destaque = db.session.get(ItemDestaque, destaque_id)
+    if not destaque:
+        flash("Destaque não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="destaques"))
+    
+    destaque.sobretitulo = request.form.get("sobretitulo", "").strip()
+    destaque.titulo = request.form.get("titulo", "").strip()
+    destaque.texto = request.form.get("texto", "").strip()
+
+    arquivo = request.files.get("imagem")
+
+    if arquivo and arquivo.filename != "":
+        caminho, erro = salvar_imagem(arquivo, "destaque")
+        if caminho:
+            if destaque.imagem:
+                caminho_antigo = os.path.join(app.root_path, "static", destaque.imagem)
+                if os.path.exists(caminho_antigo):
+                    os.remove(caminho_antigo)
+            destaque.imagem = caminho
+
+        else:
+            flash("Erro ao salvar nova imagem.", "erro")
+            return redirect(url_for("admin_painel", secao="destaques"))  
+        
+    db.session.commit()
+    flash("Destaque atualizado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="destaques"))
+
+@app.route("/admin/destaques/<int:destaque_id>/remover", methods=["POST"])
+@login_required
+def admin_destaques_remover(destaque_id):
+    destaque = db.session.get(ItemDestaque, destaque_id)
+    if not destaque:
+        flash("Destaque não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="destaques"))
+    
+    if destaque.imagem:
+        caminho_arquivo = os.path.join(app.root_path, "static", destaque.imagem)
+        if os.path.exists(caminho_arquivo):
+            os.remove(caminho_arquivo)
+    
+    db.session.delete(destaque)
+    db.session.commit()
+    flash("Destaque removido!", "sucesso")
+    return redirect(url_for("admin_painel", secao="destaques"))
+
+#---/ Seção Sobre /---#
+
+@app.route("/admin/sobre/salvar", methods=["POST"])
+@login_required
+def admin_sobre_salvar():
+    texto = request.form.get("texto", "").strip()
+    salvar_config("sobre_texto", texto)
+    flash("Texto atualizado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="sobre"))
+
 #--- Página de alterar senha do admin ---#
 
-@app.route("/admin/alterar_senha", methods=["GET", "POST"])
+@app.route("/admin/alterar-senha", methods=["GET", "POST"])
 @login_required
 def admin_alterar_senha():
     if request.method == "POST":
@@ -155,15 +260,15 @@ def admin_alterar_senha():
 
         if not current_user.check_password(senha_atual):
             flash("Senha atual incorreta.", "erro")
-            return render_template("admin/alterar_senha.html")
+            return redirect(url_for("admin_alterar_senha"))
     
         if senha_nova != confirmar_senha:
             flash("A nova senha e a confirmação não coincidem.", "erro")
-            return render_template("admin/alterar_senha.html")
+            return redirect(url_for("admin_alterar_senha"))
     
         if len(senha_nova) < 6:
             flash("A nova senha deve ter pelo menos 6 caracteres.", "erro")
-            return render_template("admin/alterar_senha.html")
+            return redirect(url_for("admin_alterar_senha"))
     
         current_user.set_password(senha_nova)
         db.session.commit()
@@ -171,8 +276,6 @@ def admin_alterar_senha():
         return redirect(url_for("admin_painel"))
     return render_template("admin/alterar_senha.html")
     
-
-
 #--- --- --- --- --- ---#
 
 if __name__ == "__main__":

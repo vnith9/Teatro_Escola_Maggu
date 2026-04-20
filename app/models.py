@@ -23,3 +23,13 @@ class Configuracao(db.Model):
     id       = db.Column(db.Integer, primary_key=True)
     chave    = db.Column(db.String(100), unique=True, nullable=False)
     valor    = db.Column(db.Text)
+
+class ItemDestaque(db.Model):
+    __tablename__ ="destaques"
+
+    id = db.Column(db.Integer, primary_key=True)
+    imagem = db.Column(db.String(200), nullable=False)
+    sobretitulo = db.Column(db.Text, default="")
+    titulo = db.Column(db.Text, default="")
+    texto = db.Column(db.Text, default="")
+    ordem = db.Column(db.Integer, default=0)
