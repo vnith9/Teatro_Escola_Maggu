@@ -43,6 +43,10 @@
                         Destaques
                   </button>
 
+                  <button class="sidebar-btn" data-secao="sobre" onclick="mostrarSecao('sobre', event)">
+                        Sobre
+                  </button>
+
             </nav>
 
             <div class="sidebar-rodape">
@@ -235,6 +239,51 @@
                   </div>
                   {% endif %}
             
+            </div>
+
+            <div id="sobre" class="painel-secao">
+                  <h2 class="subtitulo-admin">Nossa História</h2>
+                  <div class="card-admin">
+                        <form action="{{ url_for('admin_sobre_salvar') }}" method="POST">
+                              <div class="mb-3">
+                                    <label class="label-admin">Texto institucional(aparece na seção "Nossa História")</label>
+                                    <textarea name="texto"
+                                          class="input-admin mt-1"
+                                          rows="12"
+                                          placeholder="Escreva sobre vocês...">{{ config.get("sobre_texto", "") }}</textarea>
+                                    <small class="dica">Deixe em branco para ocultar a seção.</small>
+                              </div>
+                              <button type="submit" class="btn-salvar">Salvar texto</button>
+                        </form>
+                  </div>
+
+                  <div class="card-admin mt-3">
+                        <h3 class="card-admin-subtitulo">Certificado de Ponto Cultural</h3>
+
+                        {% if config.get("ponto_cultural_img") %}
+                        <div class="mb-3">
+                              <p class="label-admin">Imagem atual:</p>
+                              <img src="{{ url_for('static', filename=config['ponto_cultural_img']) }}"
+                                   alt="Certificado Ponto Cultural"
+                                   class="preview-imagem">
+                        </div>
+                        {% else %}
+                        <p class="sem-imagem mb-3">Nenhuma imagem definida ainda.</p>
+                        {% endif %}
+
+                        <form action="{{ url_for('admin_upload_imagem') }}" method="POST" enctype="multipart/form-data">
+                              <input type="hidden" name="secao" value="ponto_cultural">
+                              <input type="hidden" name="chave" value="ponto_cultural_img">
+                              <input type="hidden" name="largura" value="800">
+                              <div class="mb-3">
+                                    <label class="label-admin">Imagem do certificado</label>
+                                    <input type="file" name="imagem" accept="image/*"
+                                          class="input-admin d-block mt-1" required>
+                                    <small class="dica">Aceita JPG, PNG ou WebP. Convertido automaticamente.</small>
+                              </div>
+                              <button type="submit" class="btn-salvar">Salvar imagem</button>
+                        </form>
+                  </div>
             </div>
 
       </main>

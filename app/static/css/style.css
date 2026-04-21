@@ -107,26 +107,32 @@ section#hero {
 /*--- Seção Destaques (Página Inicial) ---*/
 
 section#destaques {
-    background-color: var(--preto);
-    padding: 2rem 0 3rem;
+    background-color: #111;
+    padding: 4rem 0 5rem;
 }
 
 .titulo-secao {
     color: var(--amarelo);
-    font-size: 2rem;
-    font-weight: 750;
+    font-size: 1.8rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing:  3px;
+    letter-spacing: 3px;
     text-align: center;
-    padding-bottom: 2rem;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+    position: relative;
 }
 
-.destaques-subtexto {
-    color: #aaa;
-    text-align: center;
-    font-size: 1rem;
-    margin-bottom: 2rem;
-    padding: 0 1rem;
+.titulo-secao::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 3px;
+    background-color: var(--laranja);
+    border-radius: 2px;
 }
 
 .destaque-slide {
@@ -145,7 +151,7 @@ section#destaques {
     justify-content: center;
     align-items: stretch;
     padding: 2rem 6rem 2rem 2rem;
-    background-color: #1A1A1A;
+    background-color: #111;
     overflow: hidden;
 }
 
@@ -190,6 +196,72 @@ section#destaques {
 @media (max-width: 768px) {
     .destaque-img   { height: 260px; }
     .destaque-texto-col { padding: 1.5rem; }
+}
+
+/*--- Seção sobre (Página inicial) ---*/
+
+section#sobre {
+    background-color:#111;
+    padding: 6rem 1.5rem;
+    border-top: 2px solid #2A2A2A;
+}
+
+.sobre-container {
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.sobre-texto {
+    color: var(--branco);
+    font-size: 1.1rem;
+    line-height: 1.9;
+    white-space: pre-line;
+    margin: 0 0 6rem;
+}
+
+.ponto-cultural-bloco {
+    background-color: #111;
+    border-top: 2px solid #2a2a2a;
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+.ponto-cultural-label {
+    color: var(--amarelo);
+    font-size: 1.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 2rem;
+    padding-top: 6rem;
+    padding-bottom: 1rem;
+    position: relative;
+}
+
+.ponto-cultural-label::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 3px;
+    background-color: var(--laranja);
+    border-radius: 2px;
+}
+
+.ponto-cultural-img {
+    max-width: 640px;
+    width: 100%;
+    border-radius: 6px;
+    border: 2px solid #2a2a2a;
+}
+
+@media (max-width: 768px) {
+    section#sobre { padding: 3rem 1.2rem; }
+    .sobre-texto { font-size: 1rem; }
+    .ponto-cultural-bloco { padding: 2.5rem 1.2rem; }
 }
 
 /*---------------------------------------*/
@@ -280,7 +352,7 @@ section#destaques {
     top: 16px;
     left: 16px;
     z-index: 100;
-    opacity: 1;
+    opacity: 0.80;
     transition: opacity 0.25s;
 }
 
