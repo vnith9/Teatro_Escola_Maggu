@@ -46,6 +46,10 @@
                   <button class="sidebar-btn" data-secao="sobre" onclick="mostrarSecao('sobre', event)">
                         Sobre
                   </button>
+                  
+                  <button class="sidebar-btn" data-secao="galeria" onclick="mostrarSecao('galeria', event)">
+                        Galeria
+                  </button>
 
             </nav>
 
@@ -284,6 +288,96 @@
                               <button type="submit" class="btn-salvar">Salvar imagem</button>
                         </form>
                   </div>
+            </div>
+
+            <div id="galeria" class="painel-secao">
+                  <h2 class="subtitulo-admin">Galeria</h2>
+
+                  <!-- Fotos -->
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Adicionar foto</h3>
+                        {% if fotos|length >= 10 %}
+                        <p class="sem-imagem">Limite de 10 fotos atingido. Remova uma antes de adicionar outra.</p>
+                        {% else %}
+                        <form action="{{ url_for('admin_galeria_fotos_adicionar') }}" method="POST" enctype="multipart/form-data">
+                              <div class="mb-3">
+                                    <label class="label-admin">Imagem</label>
+                                    <input type="file" name="imagem" accept="image/*"
+                                          class="input-admin d-block mt-1" required>
+                                    <small class="dica">Aceita JPG, PNG ou WebP. Convertido automaticamente.</small>
+                              </div>
+                              <button type="submit" class="btn-salvar">Adicionar foto</button>
+                        </form>
+                        {% endif %}
+                  </div>
+
+                  {% if fotos %}
+                  <div class="card-admin card-admin-lista mb-3">
+                        <h3 class="card-admin-subtitulo">Fotos na galeria</h3>
+                        {% for foto in fotos %}
+                        <div class="destaque-admin-item">
+                              <div class="d-flex gap-3 align-items-center">
+                                    <img src="{{ url_for('static', filename=foto.imagem) }}"
+                                          alt="Foto"
+                                          class="destaque-admin-preview">
+                                    <form action="{{ url_for('admin_galeria_fotos_remover', foto_id=foto.id) }}" method="POST"
+                                          onsubmit="return confirm('Remover esta foto?')">
+                                          <button type="submit" class="btn-remover-destaque">Remover</button>
+                                    </form>
+                              </div>
+                        </div>
+                        {% if not loop.last %}<hr class="divisor-admin">{% endif %}
+                        {% endfor %}
+                  </div>
+                  {% else %}
+                  <div class="card-admin mb-3">
+                        <p class="sem-imagem">Nenhuma foto adicionada ainda.</p>
+                  </div>
+                  {% endif %}
+
+                  <!-- Vídeos -->
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Adicionar vídeo do YouTube</h3>
+                        {% if videos|length >= 10 %}
+                        <p class="sem-imagem">Limite de 10 vídeos atingido. Remova um antes de adicionar outro.</p>
+                        {% else %}
+                        <form action="{{ url_for('admin_galeria_videos_adicionar') }}" method="POST">
+                              <div class="mb-3">
+                                    <label class="label-admin">Link do YouTube</label>
+                                    <input type="text" name="url"
+                                          class="input-admin mt-1"
+                                          placeholder="https://www.youtube.com/watch?v=..." required>
+                                    <small class="dica">Aceita links normais, encurtados (youtu.be) e Shorts.</small>
+                              </div>
+                              <button type="submit" class="btn-salvar">Adicionar vídeo</button>
+                        </form>
+                        {% endif %}
+                  </div>
+
+                  {% if videos %}
+                  <div class="card-admin card-admin-lista">
+                        <h3 class="card-admin-subtitulo">Vídeos na galeria</h3>
+                        {% for video in videos %}
+                        <div class="destaque-admin-item">
+                              <div class="d-flex gap-3 align-items-center">
+                                    <img src="https://img.youtube.com/vi/{{ video.video_id }}/mqdefault.jpg"
+                                          alt="Thumbnail"
+                                          class="destaque-admin-preview">
+                                          <form action="{{ url_for('admin_galeria_videos_remover', video_id=video.id) }}" method="POST"
+                                                onsubmit="return confirm('Remover este vídeo?')">
+                                                <button type="submit" class="btn-remover-destaque">Remover</button>
+                                          </form>
+                              </div>
+                        </div>
+                        {% if not loop.last %}<hr class="divisor-admin">{% endif %}
+                        {% endfor %}
+                  </div>
+                  {% else %}
+                  <div class="card-admin">
+                        <p class="sem-imagem">Nenhum vídeo adicionado ainda.</p>
+                  </div>
+                  {% endif %}
+
             </div>
 
       </main>

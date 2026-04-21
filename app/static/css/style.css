@@ -360,6 +360,105 @@ section#sobre {
     opacity:1.0;
 }
 
+/*--- Seção Galeria (Página Inicial) ---*/
+
+section#galeria {
+    background-color: #111;
+    padding: 4rem 0 5rem;
+    border-top: 2px solid #2A2A2A;
+}
+
+.galeria-wrapper {
+    position: relative;
+}
+
+.galeria-seta {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    background-color: rgba(0, 0, 0, 0.55);
+    border: none;
+    color: var(--branco);
+    font-size: 2.5rem;
+    line-height: 1;
+    width: 40px;
+    height: 50px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.galeria-seta:hover { background-color: var(--laranja); }
+.galeria-seta-esq { left: 0; }
+.galeria-seta-dir { right: 0; }
+
+.galeria-carrossel {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 0 1.5rem 1.5rem;
+    cursor: grab;
+    -webkit-overflow-scrolling: touch;
+    user-select: none;
+}
+
+.galeria-carrossel::-webkit-scrollbar { height: 1px; }
+.galeria-carrossel::-webkit-scrollbar-track { background: #1a1a1a; }
+.galeria-carrossel::-webkit-scrollbar-thumb {
+    background: var(--laranja);
+    border-radius: 3px;
+}
+
+.galeria-item {
+    flex-shrink: 0;
+}
+
+.galeria-foto {
+    width: 650px;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+    pointer-events: none;
+}
+
+.galeria-videos-carrossel {
+    display: flex;
+    margin-top: 4rem;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 0 1.5rem 1.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.galeria-videos-carrossel::-webkit-scrollbar { display: none; }
+
+.galeria-video-item {
+    flex-shrink: 0;
+}
+
+.galeria-video-item iframe {
+    width: 650px;
+    height: 400px;
+    border-radius: 4px;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .galeria-foto {
+        width: 240px;
+        height: 165px;
+    }
+    .galeria-video-item iframe {
+        width: 280px;
+        height: 158px;
+    }
+}
+
 
 /*------------- Painel Admin ---------------*/
 

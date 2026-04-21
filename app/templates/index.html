@@ -193,10 +193,103 @@
 
     </section>
 
+    {% if fotos or videos %}
+    <section id="galeria">
+        <h2 class="titulo-secao">Galeria</h2>
+
+        {% if fotos %}
+        <div class="galeria-wrapper">
+            <button class="galeria-seta galeria-seta-esq" id="galeriaSetaEsq">&#8249;</button>
+            <div class="galeria-carrossel" id="galeriaCarrossel">
+                {% for foto in fotos %}
+                <div class="galeria-item">
+                    <img src="{{ url_for('static', filename=foto.imagem) }}"
+                        alt="Foto da galeria"
+                        class="galeria-foto">
+                </div>
+                {% endfor %}
+            </div>
+            <button class="galeria-seta galeria-seta-dir" id="galeriaSetaDir">&#8250;</button>
+        </div>
+        {% endif %}
+
+        {% if videos %}
+        <div class="galeria-wrapper">
+            <button class="galeria-seta galeria-seta-esq" id="galeriaVideoSetaEsq">&#8249;</button>
+            <div class="galeria-videos-carrossel" id="galeriaVideosCarrossel">
+                {% for video in videos %}
+                <div class="galeria-video-item">
+                    <iframe src="https://www.youtube.com/embed/{{ video.video_id }}"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                            loading="lazy"></iframe>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="galeria-seta galeria-seta-dir" id="galeriaVideoSetaDir">&#8250;</button>
+        </div>
+        {% endif %}
+
+    </section>
+    {% endif %}
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
             crossorigin="anonymous">
     </script>
+
+    <script>
+        (function () {
+            var slider = document.getElementById("galeriaCarrossel");
+            if (!slider) return;
+            var isDown = false, startX, scrollLeft;
+
+            slider.addEventListener("mousedown", function (e) {
+                isDown = true;
+                startX = e.pageX - slider.offsetLeft;
+                scrollLeft = slider.scrollLeft;
+                slider.style.cursor = "grabbing";
+            });
+            slider.addEventListener("mouseleave", function () {
+                isDown = false;
+                slider.style.cursor = "grab";
+            });
+            slider.addEventListener("mouseup", function () {
+                isDown = false;
+                slider.style.cursor = "grab";
+            });
+            slider.addEventListener("mousemove", function (e) {
+                if (!isDown) return;
+                e.preventDefault();
+                var x = e.pageX - slider.offsetLeft;
+                slider.scrollLeft = scrollLeft - (x - startX);
+            });
+
+            var btnEsq = document.getElementById("galeriaSetaEsq");
+            var btnDir = document.getElementById("galeriaSetaDir");
+            if (btnEsq) btnEsq.addEventListener("click", function () {
+                slider.scrollBy({ left: -662, behavior: "smooth" });
+            });
+            if (btnDir) btnDir.addEventListener("click", function () {
+                slider.scrollBy({ left: 662, behavior: "smooth" });
+            });
+        })();
+
+        (function () {
+            var videoSlider = document.getElementById("galeriaVideosCarrossel");
+            if (!videoSlider) return;
+            var btnEsq = document.getElementById("galeriaVideoSetaEsq");
+            var btnDir = document.getElementById("galeriaVideoSetaDir");
+            if (btnEsq) btnEsq.addEventListener("click", function () {
+                videoSlider.scrollBy({ left: -662, behavior: "smooth" });
+            });
+            if (btnDir) btnDir.addEventListener("click", function () {
+                videoSlider.scrollBy({ left: 662, behavior: "smooth" });
+            });
+        })();
+    </script>
+
 </body>
 
 </html>

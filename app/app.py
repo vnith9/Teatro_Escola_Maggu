@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse, parse_qs
 from flask import Flask, render_template, redirect, url_for, request, flash
 from dotenv import load_dotenv
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
@@ -13,7 +14,7 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///maggu.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-from models import db, Admin, Configuracao, ItemDestaque
+from models import db, Admin, Configuracao, ItemDestaque, FotoGaleria, VideoGaleria
 db.init_app(app)
 
 login_manager = LoginManager() #Cria o gerente de login, liga na aplicação e redireciona se não estiver logado.
@@ -72,6 +73,35 @@ def salvar_config(chave, valor):
         db.session.add(config)
     db.session.commit()
 
+def extrair_id_youtube(url):
+    if not url: 
+        return None
+    try:
+        parsed = urlparse(url.strip())
+        host = parsed.netloc.lower()
+        for prefixo in ("www.", "m."):
+            if host.startswith(prefixo):
+                host = host[len(prefixo):]
+                break
+    
+        if host == "youtu.be":
+            segmento = parsed.path.lstrip("/").split("/")[0]
+            return segmento or None
+    
+        if host == "youtube.com":
+            if parsed.path.rstrip("/") == "/watch":
+                ids = parse_qs(parsed.query).get("v", [])
+                return ids[0] if ids else None
+            for caminho in ("/embed/", "/shorts/"):
+                if parsed.path.startswith(caminho):
+                    segmento = parsed.path[len(caminho):].split("/")[0]
+                    return segmento or None
+                
+        return None
+    except (ValueError, AttributeError):
+        return None
+
+
     
 
 #--- Rotas públicas ---#
@@ -79,8 +109,11 @@ def salvar_config(chave, valor):
 @app.route("/")
 def home():
     config = {c.chave: c.valor for c in Configuracao.query.all()} #Pega as configurações da tabela Configuracao.
-    destaques= ItemDestaque.query.order_by(ItemDestaque.ordem, ItemDestaque.id).all()
-    return render_template("index.html", config=config, destaques=destaques)
+    destaques = ItemDestaque.query.order_by(ItemDestaque.ordem, ItemDestaque.id).all()
+    fotos = FotoGaleria.query.order_by(FotoGaleria.ordem, FotoGaleria.id).all()
+    videos = VideoGaleria.query.order_by(VideoGaleria.ordem, VideoGaleria.id).all()
+    return render_template("index.html", config=config, destaques=destaques, fotos=fotos, videos=videos)
+
 
 #--- Login / Logout ---#
 @app.route("/login", methods=["GET", "POST"])
@@ -117,7 +150,9 @@ def logout():
 def admin_painel():
     config = {c.chave: c.valor for c in Configuracao.query.all()}
     destaques = ItemDestaque.query.order_by(ItemDestaque.ordem, ItemDestaque.id).all()
-    return render_template("admin/index.html", config=config, destaques=destaques)
+    fotos = FotoGaleria.query.order_by(FotoGaleria.ordem, FotoGaleria.id).all()
+    videos = VideoGaleria.query.order_by(VideoGaleria.ordem, VideoGaleria.id).all()
+    return render_template("admin/index.html", config=config, destaques=destaques, fotos=fotos, videos=videos)
 
 #---/ Seção Hero /---#
 @app.route("/admin/upload-imagem", methods=["POST"])
@@ -247,6 +282,85 @@ def admin_sobre_salvar():
     salvar_config("sobre_texto", texto)
     flash("Texto atualizado!", "sucesso")
     return redirect(url_for("admin_painel", secao="sobre"))
+
+#---/ Seção Galeria /---#
+
+@app.route("/admin/galeria/fotos/adicionar", methods=["POST"])
+@login_required
+def admin_galeria_fotos_adicionar():
+    if FotoGaleria.query.count() >= 10:
+        flash("Limite de 10 fotos atingido. Remova uma antes de adicionar outra.", "erro")
+        return redirect(url_for("admin_painel", secao="galeria"))
+    
+    caminho, erro = salvar_imagem(request.files.get("imagem"), "galeria")
+
+    if caminho is None:
+        if erro == "vazio":
+            flash("Selecione uma imagem.", "erro")
+        elif erro == "corrompida":
+            flash("Imagem corrompida.", "erro")
+        else:
+            flash("Formato inválido. Use JPG, PNG, ou WebP.", "erro")
+        return redirect(url_for("admin_painel", secao="galeria"))
+    
+    max_ordem = db.session.query(db.func.max(FotoGaleria.ordem)).scalar() or 0
+    nova = FotoGaleria(imagem=caminho, ordem=max_ordem + 1)
+    db.session.add(nova)
+    db.session.commit()
+    flash("Foto adicionada!", "sucesso")
+    return redirect(url_for("admin_painel", secao="galeria"))
+
+@app.route("/admin/galeria/fotos/<int:foto_id>/remover", methods=["POST"])
+@login_required
+def admin_galeria_fotos_remover(foto_id):
+    foto = db.session.get(FotoGaleria, foto_id)
+    if not foto:
+        flash("Foto não encontrada.", "erro")
+        return redirect(url_for("admin_painel", secao="galeria"))
+
+    if foto.imagem:
+        caminho_arquivo = os.path.join(app.root_path, "static", foto.imagem)
+        if os.path.exists(caminho_arquivo):
+            os.remove(caminho_arquivo)
+
+    db.session.delete(foto)
+    db.session.commit()
+    flash("Foto removida!", "sucesso")
+    return redirect(url_for("admin_painel", secao="galeria"))
+
+@app.route("/admin/galeria/videos/adicionar", methods=["POST"])
+@login_required
+def admin_galeria_videos_adicionar():
+    if VideoGaleria.query.count() >= 10:
+        flash("Limite de 10 vídeos atingido. Remova um antes de adicionar outro.", "erro")
+        return redirect(url_for("admin_painel", secao="galeria"))
+    
+    url = request.form.get("url", "").strip()
+    video_id = extrair_id_youtube(url)
+
+    if not video_id:
+        flash("URL do YouTube inválida. Verifique e tente novamente.", "erro")
+        return redirect(url_for("admin_painel", secao="galeria"))
+
+    max_ordem = db.session.query(db.func.max(VideoGaleria.ordem)).scalar() or 0
+    novo = VideoGaleria(video_id=video_id, ordem=max_ordem + 1)
+    db.session.add(novo)
+    db.session.commit()
+    flash("Vídeo adicionado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="galeria"))
+
+@app.route("/admin/galeria/videos/<int:video_id>/remover", methods=["POST"])
+@login_required
+def admin_galeria_videos_remover(video_id):
+    video = db.session.get(VideoGaleria, video_id)
+    if not video:
+        flash("Vídeo não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="galeria"))
+
+    db.session.delete(video)
+    db.session.commit()
+    flash("Vídeo removido!", "sucesso")
+    return redirect(url_for("admin_painel", secao="galeria"))
 
 #--- Página de alterar senha do admin ---#
 

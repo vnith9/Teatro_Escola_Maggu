@@ -33,3 +33,17 @@ class ItemDestaque(db.Model):
     titulo = db.Column(db.Text, default="")
     texto = db.Column(db.Text, default="")
     ordem = db.Column(db.Integer, default=0)
+
+class FotoGaleria(db.Model):
+    __tablename__ ="galeria_fotos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    imagem = db.Column(db.String(200), nullable=False)
+    ordem = db.Column(db.Integer, default=0)
+
+class VideoGaleria(db.Model):
+    __tablename__= "galeria_videos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    video_id = db.Column(db.String(100), nullable=False)
+    ordem = db.Column(db.Integer, default=0)
