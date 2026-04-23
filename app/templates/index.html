@@ -229,6 +229,35 @@
     </section>
     {% endif %}
 
+    {% if botoes or parceiros %}
+    <section id="parcerias">
+        <h2 class="titulo-secao">Parcerias</h2>
+
+        {% if botoes %}
+        <div class="parcerias-botoes">
+            {% for botao in botoes %}
+            <a href="{{ botao.url }}" target="_blank" rel="noopener noreferrer" class="btn-parceiro">
+                {{ botao.rotulo }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if parceiros %}
+        <div class="parcerias-logos">
+            {% for parceiro in parceiros %}
+            <div class="parceiro-circulo">
+                <img src="{{ url_for('static', filename=parceiro.logo) }}"
+                     alt="Logo parceiro"
+                     class="parceiro-logo">
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </section>
+    {% endif %}
+
     <footer class="rodape-site">
         <div class="rodape-conteudo">
             {% if config.get("rodape_telefone") %}

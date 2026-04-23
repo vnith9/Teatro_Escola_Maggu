@@ -47,3 +47,18 @@ class VideoGaleria(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     video_id = db.Column(db.String(100), nullable=False)
     ordem = db.Column(db.Integer, default=0)
+
+class Parceiro(db.Model):
+    __tablename__ = "parceiros"
+
+    id = db.Column(db.Integer, primary_key=True)
+    logo = db.Column(db.String(200), nullable=False)
+    ordem = db.Column(db.Integer, default=0)
+
+class BotaoParceria(db.Model):
+    __tablename__ = "botoes_parceria"
+
+    id = db.Column(db.Integer, primary_key=True)
+    rotulo = db.Column(db.String(100), nullable=False)
+    url = db.Column(db.String(300), nullable=False)
+    ordem = db.Column(db.Integer, default=0)

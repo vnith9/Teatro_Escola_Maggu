@@ -14,7 +14,7 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///maggu.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-from models import db, Admin, Configuracao, ItemDestaque, FotoGaleria, VideoGaleria
+from models import db, Admin, Configuracao, ItemDestaque, FotoGaleria, VideoGaleria, Parceiro, BotaoParceria
 db.init_app(app)
 
 login_manager = LoginManager() #Cria o gerente de login, liga na aplicação e redireciona se não estiver logado.
@@ -112,7 +112,9 @@ def home():
     destaques = ItemDestaque.query.order_by(ItemDestaque.ordem, ItemDestaque.id).all()
     fotos = FotoGaleria.query.order_by(FotoGaleria.ordem, FotoGaleria.id).all()
     videos = VideoGaleria.query.order_by(VideoGaleria.ordem, VideoGaleria.id).all()
-    return render_template("index.html", config=config, destaques=destaques, fotos=fotos, videos=videos)
+    parceiros = Parceiro.query.order_by(Parceiro.ordem, Parceiro.id).all()
+    botoes = BotaoParceria.query.order_by(BotaoParceria.ordem, BotaoParceria.id).all()
+    return render_template("index.html", config=config, destaques=destaques, fotos=fotos, videos=videos, parceiros=parceiros, botoes=botoes)
 
 
 #--- Login / Logout ---#
@@ -152,7 +154,9 @@ def admin_painel():
     destaques = ItemDestaque.query.order_by(ItemDestaque.ordem, ItemDestaque.id).all()
     fotos = FotoGaleria.query.order_by(FotoGaleria.ordem, FotoGaleria.id).all()
     videos = VideoGaleria.query.order_by(VideoGaleria.ordem, VideoGaleria.id).all()
-    return render_template("admin/index.html", config=config, destaques=destaques, fotos=fotos, videos=videos)
+    parceiros = Parceiro.query.order_by(Parceiro.ordem, Parceiro.id).all()
+    botoes = BotaoParceria.query.order_by(BotaoParceria.ordem, BotaoParceria.id).all()
+    return render_template("admin/index.html", config=config, destaques=destaques, fotos=fotos, videos=videos, parceiros=parceiros, botoes=botoes)
 
 #---/ Seção Hero /---#
 @app.route("/admin/upload-imagem", methods=["POST"])
@@ -379,6 +383,119 @@ def admin_contato_rodape_salvar():
         salvar_config(campo, request.form.get(campo, "").strip())
     flash("Informações do rodapé atualizadas!", "sucesso")
     return redirect(url_for("admin_painel", secao="contato_localizacao_horario"))
+
+#---/ Seção Parcerias /---#
+
+@app.route("/admin/parcerias/logos/adicionar", methods=["POST"])
+@login_required
+def admin_parcerias_logos_adicionar():
+    caminho, erro = salvar_imagem(request.files.get("logo"), "parceiro", largura=400)
+
+    if caminho is None:
+        if erro == "vazio":
+            flash("Selecione uma imagem.", "erro")
+        elif erro == "corrompida":
+            flash("Imagem corrompida.", "erro")
+        else:
+            flash("Formato inválido. Use JPG, PNG, ou WebP.", "erro")
+        return redirect(url_for("admin_painel", secao="parcerias"))
+
+    max_ordem = db.session.query(db.func.max(Parceiro.ordem)).scalar() or 0
+    novo = Parceiro(logo=caminho, ordem=max_ordem + 1)
+    db.session.add(novo)
+    db.session.commit()
+    flash("Logo adicionada!", "sucesso")
+    return redirect(url_for("admin_painel", secao="parcerias"))
+
+@app.route("/admin/parcerias/logos/<int:parceiro_id>/atualizar", methods=["POST"])
+@login_required
+def admin_parcerias_logos_atualizar(parceiro_id):
+    parceiro = db.session.get(Parceiro, parceiro_id)
+    if not parceiro:
+        flash("Logo não encontrada.", "erro")
+        return redirect(url_for("admin_painel", secao="parcerias"))
+
+    caminho, erro = salvar_imagem(request.files.get("logo"), "parceiro", largura=400)
+    if caminho is None:
+        if erro == "vazio":
+            flash("Selecione uma imagem.", "erro")
+        elif erro == "corrompida":
+            flash("Imagem corrompida.", "erro")
+        else:
+            flash("Formato inválido. Use JPG, PNG, ou WebP.", "erro")
+        return redirect(url_for("admin_painel", secao="parcerias"))
+
+    if parceiro.logo:
+        caminho_antigo = os.path.join(app.root_path, "static", parceiro.logo)
+        if os.path.exists(caminho_antigo):
+            os.remove(caminho_antigo)
+
+    parceiro.logo = caminho
+    db.session.commit()
+    flash("Logo atualizada!", "sucesso")
+    return redirect(url_for("admin_painel", secao="parcerias"))
+
+@app.route("/admin/parcerias/logos/<int:parceiro_id>/remover", methods=["POST"])
+@login_required
+def admin_parcerias_logos_remover(parceiro_id):
+    parceiro = db.session.get(Parceiro, parceiro_id)
+    if not parceiro:
+        flash("Logo não encontrada.", "erro")
+        return redirect(url_for("admin_painel", secao="parcerias"))
+
+    if parceiro.logo:
+        caminho_arquivo = os.path.join(app.root_path, "static", parceiro.logo)
+        if os.path.exists(caminho_arquivo):
+            os.remove(caminho_arquivo)
+
+    db.session.delete(parceiro)
+    db.session.commit()
+    flash("Logo removida!", "sucesso")
+    return redirect(url_for("admin_painel", secao="parcerias"))
+
+@app.route("/admin/parcerias/botoes/adicionar", methods=["POST"])
+@login_required
+def admin_parcerias_botoes_adicionar():
+    rotulo = request.form.get("rotulo", "").strip()
+    url = request.form.get("url", "").strip()
+
+    if not rotulo or not url:
+        flash("Preencha o texto e o link do botão.", "erro")
+        return redirect(url_for("admin_painel", secao="parcerias"))
+
+    max_ordem = db.session.query(db.func.max(BotaoParceria.ordem)).scalar() or 0
+    novo = BotaoParceria(rotulo=rotulo, url=url, ordem=max_ordem + 1)
+    db.session.add(novo)
+    db.session.commit()
+    flash("Botão adicionado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="parcerias"))
+
+@app.route("/admin/parcerias/botoes/<int:botao_id>/editar", methods=["POST"])
+@login_required
+def admin_parcerias_botoes_editar(botao_id):
+    botao = db.session.get(BotaoParceria, botao_id)
+    if not botao:
+        flash("Botão não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="parcerias"))
+
+    botao.rotulo = request.form.get("rotulo", "").strip()
+    botao.url = request.form.get("url", "").strip()
+    db.session.commit()
+    flash("Botão atualizado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="parcerias"))
+
+@app.route("/admin/parcerias/botoes/<int:botao_id>/remover", methods=["POST"])
+@login_required
+def admin_parcerias_botoes_remover(botao_id):
+    botao = db.session.get(BotaoParceria, botao_id)
+    if not botao:
+        flash("Botão não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="parcerias"))
+
+    db.session.delete(botao)
+    db.session.commit()
+    flash("Botão removido!", "sucesso")
+    return redirect(url_for("admin_painel", secao="parcerias"))
 
 #--- Página de alterar senha do admin ---#
 

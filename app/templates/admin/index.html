@@ -62,6 +62,10 @@
                         Contato e Rodapé
                   </button>
 
+                  <button class="sidebar-btn" data-secao="parcerias" onclick="mostrarSecao('parcerias', event)">
+                        Parcerias
+                  </button>
+
             </nav>
 
             <div class="sidebar-rodape">
@@ -386,6 +390,115 @@
                   {% else %}
                   <div class="card-admin">
                         <p class="sem-imagem">Nenhum vídeo adicionado ainda.</p>
+                  </div>
+                  {% endif %}
+            </div>
+
+            <!-- Seção: Parcerias -->
+            <div id="parcerias" class="painel-secao">
+                  <h2 class="subtitulo-admin">Parcerias</h2>
+
+                  <!-- Botões de link -->
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Adicionar botão de link</h3>
+                        <form action="{{ url_for('admin_parcerias_botoes_adicionar') }}" method="POST">
+                              <div class="mb-3">
+                                    <label class="label-admin">Texto do botão</label>
+                                    <input type="text" name="rotulo" class="input-admin mt-1"
+                                          placeholder="Ex: Prefeitura de Fortaleza" required>
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Link do site</label>
+                                    <input type="url" name="url" class="input-admin mt-1"
+                                          placeholder="https://..." required>
+                              </div>
+                              <button type="submit" class="btn-salvar">Adicionar botão</button>
+                        </form>
+                  </div>
+
+                  {% if botoes %}
+                  <div class="card-admin card-admin-lista mb-3">
+                        <h3 class="card-admin-subtitulo">Botões cadastrados</h3>
+                        {% for botao in botoes %}
+                        <div class="destaque-admin-item">
+                              <div class="d-flex gap-3 align-items-start">
+                                    <div class="flex-grow-1">
+                                          <p style="font-weight:700; color:#F5F0E8; font-size:0.9rem; margin-bottom:2px;">{{ botao.rotulo }}</p>
+                                          <p style="font-size:0.78rem; color:#aaa; margin-bottom:8px;">{{ botao.url }}</p>
+                                          <button class="btn-editar-destaque"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#edit-botao-{{ botao.id }}">Editar</button>
+                                          <form action="{{ url_for('admin_parcerias_botoes_remover', botao_id=botao.id) }}" method="POST"
+                                                onsubmit="return confirm('Remover este botão?')">
+                                                <button type="submit" class="btn-remover-destaque">Remover</button>
+                                          </form>
+                                    </div>
+                              </div>
+                              <div id="edit-botao-{{ botao.id }}" class="collapse">
+                                    <form action="{{ url_for('admin_parcerias_botoes_editar', botao_id=botao.id) }}" method="POST" class="edit-form-destaque mt-2">
+                                          <div class="mb-2">
+                                                <label class="label-admin">Texto do botão</label>
+                                                <input type="text" name="rotulo" class="input-admin mt-1" value="{{ botao.rotulo }}" required>
+                                          </div>
+                                          <div class="mb-2">
+                                                <label class="label-admin">Link</label>
+                                                <input type="url" name="url" class="input-admin mt-1" value="{{ botao.url }}" required>
+                                          </div>
+                                          <button type="submit" class="btn-salvar">Salvar alterações</button>
+                                    </form>
+                              </div>
+                        </div>
+                        {% if not loop.last %}<hr class="divisor-admin">{% endif %}
+                        {% endfor %}
+                  </div>
+                  {% else %}
+                  <div class="card-admin mb-3">
+                        <p class="sem-imagem">Nenhum botão adicionado ainda.</p>
+                  </div>
+                  {% endif %}
+
+                  <!-- Logos -->
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Adicionar logo</h3>
+                        <form action="{{ url_for('admin_parcerias_logos_adicionar') }}" method="POST" enctype="multipart/form-data">
+                              <div class="mb-3">
+                                    <label class="label-admin">Logo do parceiro</label>
+                                    <input type="file" name="logo" accept="image/*"
+                                          class="input-admin d-block mt-1" required>
+                                    <small class="dica">Aceita JPG, PNG ou WebP. Convertido automaticamente.</small>
+                              </div>
+                              <button type="submit" class="btn-salvar">Adicionar logo</button>
+                        </form>
+                  </div>
+
+                  {% if parceiros %}
+                  <div class="card-admin card-admin-lista">
+                        <h3 class="card-admin-subtitulo">Logos cadastradas</h3>
+                        {% for parceiro in parceiros %}
+                        <div class="destaque-admin-item">
+                              <div class="d-flex gap-3 align-items-center">
+                                    <img src="{{ url_for('static', filename=parceiro.logo) }}"
+                                         alt="Logo"
+                                         class="destaque-admin-preview"
+                                         style="border-radius: 50%;">
+                                    <div class="flex-grow-1">
+                                          <form action="{{ url_for('admin_parcerias_logos_atualizar', parceiro_id=parceiro.id) }}" method="POST" enctype="multipart/form-data" class="d-flex gap-2 mb-2">
+                                                <input type="file" name="logo" accept="image/*" class="input-admin" required>
+                                                <button type="submit" class="btn-editar-destaque" style="white-space:nowrap;">Trocar logo</button>
+                                          </form>
+                                          <form action="{{ url_for('admin_parcerias_logos_remover', parceiro_id=parceiro.id) }}" method="POST"
+                                                onsubmit="return confirm('Remover esta logo?')">
+                                                <button type="submit" class="btn-remover-destaque">Remover</button>
+                                          </form>
+                                    </div>
+                              </div>
+                        </div>
+                        {% if not loop.last %}<hr class="divisor-admin">{% endif %}
+                        {% endfor %}
+                  </div>
+                  {% else %}
+                  <div class="card-admin">
+                        <p class="sem-imagem">Nenhuma logo adicionada ainda.</p>
                   </div>
                   {% endif %}
 
