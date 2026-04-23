@@ -7,6 +7,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel Admin - Maggu</title>
 
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
@@ -26,7 +33,7 @@
             <div class="sidebar-topo">
                   <div class="d-flex align-items-center gap-2">
                         <a href="/" class="voltar-home-logo-link-admin">
-                              <img src="{{ url_for('static', filename='img/icone_maggu.png') }}"
+                              <img src="{{ url_for('static', filename='img/logo_maggu.png') }}"
                               alt="Teatro Escola Maggu"
                               class="logo-sidebar">
                         </a>
@@ -49,6 +56,10 @@
                   
                   <button class="sidebar-btn" data-secao="galeria" onclick="mostrarSecao('galeria', event)">
                         Galeria
+                  </button>
+
+                  <button class="sidebar-btn" data-secao="contato_localizacao_horario" onclick="mostrarSecao('contato_localizacao_horario', event)">
+                        Contato e Rodapé
                   </button>
 
             </nav>
@@ -377,6 +388,60 @@
                         <p class="sem-imagem">Nenhum vídeo adicionado ainda.</p>
                   </div>
                   {% endif %}
+
+            </div>
+
+            <!-- Seção: Contato e Rodapé -->
+            <div id="contato_localizacao_horario" class="painel-secao">
+                  <h2 class="subtitulo-admin">Contato e Rodapé</h2>
+
+                  <!-- Card 1: Links do Navbar (WhatsApp e Google Maps) -->
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Botões do menu (Contato e Localização)</h3>
+                        <p class="label-admin">Links usados nos botões de Contato e Localização da barra de navegação.</p>
+                        <form method="POST" action="{{ url_for('admin_contato_links_salvar') }}">
+                              <div class="mb-3">
+                                    <label class="label-admin">Link do WhatsApp</label>
+                                    <input type="url" name="whatsapp_link" class="input-admin d-block mt-1"
+                                           placeholder="https://wa.me/55..."
+                                           value="{{ config.get('whatsapp_link', '') }}">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Link do Google Maps</label>
+                                    <input type="url" name="maps_link" class="input-admin d-block mt-1"
+                                           placeholder="https://maps.app.goo.gl/..."
+                                           value="{{ config.get('maps_link', '') }}">
+                              </div>
+                              <button type="submit" class="btn-salvar">Salvar links</button>
+                        </form>
+                  </div>
+
+                  <!-- Card 2: Informações do Rodapé -->
+                  <div class="card-admin">
+                        <h3 class="card-admin-subtitulo">Informações do rodapé</h3>
+                        <p class="label-admin">Telefone, endereço e horário exibidos no rodapé do site.</p>
+                        <form method="POST" action="{{ url_for('admin_contato_rodape_salvar') }}">
+                              <div class="mb-3">
+                                    <label class="label-admin">Telefone</label>
+                                    <input type="text" name="rodape_telefone" class="input-admin d-block mt-1"
+                                           placeholder="(85) 9 9999-9999"
+                                           value="{{ config.get('rodape_telefone', '') }}">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Endereço</label>
+                                    <input type="text" name="rodape_endereco" class="input-admin d-block mt-1"
+                                           placeholder="Rua Exemplo, 123 — Bairro, Cidade"
+                                           value="{{ config.get('rodape_endereco', '') }}">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Horário de funcionamento</label>
+                                    <input type="text" name="rodape_horario" class="input-admin d-block mt-1"
+                                           placeholder="Seg a Sex: 8h às 18h"
+                                           value="{{ config.get('rodape_horario', '') }}">
+                              </div>
+                              <button type="submit" class="btn-salvar">Salvar rodapé</button>
+                        </form>
+                  </div>
 
             </div>
 

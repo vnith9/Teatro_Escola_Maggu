@@ -362,6 +362,24 @@ def admin_galeria_videos_remover(video_id):
     flash("Vídeo removido!", "sucesso")
     return redirect(url_for("admin_painel", secao="galeria"))
 
+#---/ Seção Contato, Localização e Horário /---#
+
+@app.route("/admin/contato/links/salvar", methods=["POST"])
+@login_required
+def admin_contato_links_salvar():
+    for campo in ("whatsapp_link", "maps_link"):
+        salvar_config(campo, request.form.get(campo, "").strip())
+    flash("Links atualizados!", "sucesso")
+    return redirect(url_for("admin_painel", secao="contato_localizacao_horario"))
+
+@app.route("/admin/contato/rodape/salvar", methods=["POST"])
+@login_required
+def admin_contato_rodape_salvar():
+    for campo in ("rodape_telefone", "rodape_endereco", "rodape_horario"):
+        salvar_config(campo, request.form.get(campo, "").strip())
+    flash("Informações do rodapé atualizadas!", "sucesso")
+    return redirect(url_for("admin_painel", secao="contato_localizacao_horario"))
+
 #--- Página de alterar senha do admin ---#
 
 @app.route("/admin/alterar-senha", methods=["GET", "POST"])
