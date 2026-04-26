@@ -1,4 +1,6 @@
 import os
+import unicodedata
+import re
 from urllib.parse import urlparse, parse_qs
 from flask import Flask, render_template, redirect, url_for, request, flash
 from dotenv import load_dotenv
@@ -10,16 +12,22 @@ load_dotenv()
 
 app = Flask(__name__)
 
-app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+secret = os.getenv("SECRET_KEY")
+if not secret:
+    raise RuntimeError("SECRET_KEY não definida. Configure a variável de ambiente antes de iniciar.")
+app.config["SECRET_KEY"] = secret
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///maggu.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
-from models import db, Admin, Configuracao, ItemDestaque, FotoGaleria, VideoGaleria, Parceiro, BotaoParceria
+from models import db, Admin, Configuracao, ItemDestaque, FotoGaleria, VideoGaleria, Parceiro, BotaoParceria, Curso, SubtipoTeatro
 db.init_app(app)
 
 login_manager = LoginManager() #Cria o gerente de login, liga na aplicação e redireciona se não estiver logado.
 login_manager.init_app(app)
-login_manager.login_view = "login"  
+login_manager.login_view = "login"
+login_manager.login_message = "Por favor, faça login para acessar esta página."
+login_manager.login_message_category = "erro"
 
 # Diz ao flask como buscar um usuário pelo id sempre que precisar.
 @login_manager.user_loader
@@ -32,6 +40,12 @@ with app.app_context():
 # ===== Funções ===== #
 
 EXTENSOES_PERMITIDAS = {"jpg", "jpeg", "png", "webp"}
+
+def gerar_slug(texto):
+    texto = unicodedata.normalize("NFD", texto.lower())
+    texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
+    texto = re.sub(r"[^a-z0-9\s-]", "", texto)
+    return re.sub(r"\s+", "-", texto.strip())
 
 def extensao_permitida(nome_arquivo):
     return ("." in nome_arquivo and nome_arquivo.rsplit(".", 1)[1].lower() in EXTENSOES_PERMITIDAS)
@@ -61,6 +75,8 @@ def salvar_imagem(arquivo, nome_chave, largura=1200): #Pega imagem enviado pelo 
     
     except UnidentifiedImageError:
         return None, "corrompida"
+    except OSError:
+        return None, "erro"
 
 
 def salvar_config(chave, valor):
@@ -101,10 +117,28 @@ def extrair_id_youtube(url):
     except (ValueError, AttributeError):
         return None
 
-
+# ============== #
     
 
 #--- Rotas públicas ---#
+
+@app.route("/cursos")
+def lista_cursos():
+    config = {c.chave: c.valor for c in Configuracao.query.all()}
+    cursos = Curso.query.order_by(Curso.ordem, Curso.id).all()
+    return render_template("cursos.html", config=config, cursos=cursos)
+
+@app.route("/cursos/teatro")
+def pagina_teatro():
+    config = {c.chave: c.valor for c in Configuracao.query.all()}
+    subtipos = SubtipoTeatro.query.order_by(SubtipoTeatro.ordem, SubtipoTeatro.id).all()
+    return render_template("teatro.html", config=config, subtipos=subtipos)
+
+@app.route("/cursos/<slug>")
+def pagina_curso(slug):
+    config = {c.chave: c.valor for c in Configuracao.query.all()}
+    curso = Curso.query.filter_by(slug=slug).first_or_404()
+    return render_template("curso.html", config=config, curso=curso)
 
 @app.route("/")
 def home():
@@ -117,7 +151,7 @@ def home():
     return render_template("index.html", config=config, destaques=destaques, fotos=fotos, videos=videos, parceiros=parceiros, botoes=botoes)
 
 
-#--- Login / Logout ---#
+#--- Rotas Login / Logout ---#
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
@@ -144,7 +178,7 @@ def logout():
     logout_user()
     return redirect(url_for("login"))
 
-#--- Painel Admin ---#
+#--- Rota Painel Admin ---#
 
 #Página do painel admin.
 @app.route("/admin")
@@ -156,7 +190,11 @@ def admin_painel():
     videos = VideoGaleria.query.order_by(VideoGaleria.ordem, VideoGaleria.id).all()
     parceiros = Parceiro.query.order_by(Parceiro.ordem, Parceiro.id).all()
     botoes = BotaoParceria.query.order_by(BotaoParceria.ordem, BotaoParceria.id).all()
-    return render_template("admin/index.html", config=config, destaques=destaques, fotos=fotos, videos=videos, parceiros=parceiros, botoes=botoes)
+    cursos = Curso.query.order_by(Curso.ordem, Curso.id).all()
+    subtipos_teatro = SubtipoTeatro.query.order_by(SubtipoTeatro.ordem, SubtipoTeatro.id).all()
+    return render_template("admin/index.html", config=config, destaques=destaques, fotos=fotos,
+                            videos=videos, parceiros=parceiros, botoes=botoes, cursos=cursos,
+                            subtipos_teatro=subtipos_teatro)
 
 #---/ Seção Hero /---#
 @app.route("/admin/upload-imagem", methods=["POST"])
@@ -251,9 +289,12 @@ def admin_destaques_editar(destaque_id):
                     os.remove(caminho_antigo)
             destaque.imagem = caminho
 
+        elif erro == "corrompida":
+            flash("Imagem corrompida. Use outra imagem.", "erro")
+            return redirect(url_for("admin_painel", secao="destaques"))
         else:
-            flash("Erro ao salvar nova imagem.", "erro")
-            return redirect(url_for("admin_painel", secao="destaques"))  
+            flash("Formato de imagem inválido. Use JPG, PNG ou WebP.", "erro")
+            return redirect(url_for("admin_painel", secao="destaques"))
         
     db.session.commit()
     flash("Destaque atualizado!", "sucesso")
@@ -496,6 +537,156 @@ def admin_parcerias_botoes_remover(botao_id):
     db.session.commit()
     flash("Botão removido!", "sucesso")
     return redirect(url_for("admin_painel", secao="parcerias"))
+
+#---/ Seção Cursos /---#
+
+@app.route("/admin/cursos/adicionar", methods=["POST"])
+@login_required
+def admin_cursos_adicionar():
+    nome = request.form.get("nome", "").strip()
+    if not nome:
+        flash("O nome do curso é obrigatório.", "erro")
+        return redirect(url_for("admin_painel", secao="cursos"))
+
+    slug = gerar_slug(nome)
+    if not slug:
+        flash("Nome do curso inválido. Use letras ou números.", "erro")
+        return redirect(url_for("admin_painel", secao="cursos"))
+    if Curso.query.filter_by(slug=slug).first():
+        flash("Já existe um curso com esse nome.", "erro")
+        return redirect(url_for("admin_painel", secao="cursos"))
+
+    imagem_capa = ""
+    arquivo = request.files.get("imagem_capa")
+    if arquivo and arquivo.filename:
+        caminho, erro = salvar_imagem(arquivo, "curso")
+        if caminho:
+            imagem_capa = caminho
+        elif erro == "corrompida":
+            flash("Imagem corrompida. Use outra imagem.", "erro")
+            return redirect(url_for("admin_painel", secao="cursos"))
+        else:
+            flash("Formato de imagem inválido. Use JPG, PNG ou WebP.", "erro")
+            return redirect(url_for("admin_painel", secao="cursos"))
+
+    max_ordem = db.session.query(db.func.max(Curso.ordem)).scalar() or 0
+    novo = Curso(
+        nome=nome,
+        slug=slug,
+        valor=request.form.get("valor", "").strip(),
+        duracao=request.form.get("duracao", "").strip(),
+        turmas=request.form.get("turmas", "").strip(),
+        imagem_capa=imagem_capa,
+        ordem=max_ordem + 1
+    )
+    db.session.add(novo)
+    db.session.commit()
+    flash("Curso adicionado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="cursos"))
+
+@app.route("/admin/cursos/<int:curso_id>/editar", methods=["POST"])
+@login_required
+def admin_cursos_editar(curso_id):
+    curso = db.session.get(Curso, curso_id)
+    if not curso:
+        flash("Curso não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="cursos"))
+
+    curso.nome    = request.form.get("nome", "").strip()
+    curso.valor   = request.form.get("valor", "").strip()
+    curso.duracao = request.form.get("duracao", "").strip()
+    curso.turmas  = request.form.get("turmas", "").strip()
+
+    arquivo = request.files.get("imagem_capa")
+    if arquivo and arquivo.filename:
+        caminho, erro = salvar_imagem(arquivo, "curso")
+        if caminho:
+            if curso.imagem_capa:
+                caminho_antigo = os.path.join(app.root_path, "static", curso.imagem_capa)
+                if os.path.exists(caminho_antigo):
+                    os.remove(caminho_antigo)
+            curso.imagem_capa = caminho
+        elif erro == "corrompida":
+            flash("Imagem corrompida. Use outra imagem.", "erro")
+            return redirect(url_for("admin_painel", secao="cursos"))
+        else:
+            flash("Formato de imagem inválido. Use JPG, PNG ou WebP.", "erro")
+            return redirect(url_for("admin_painel", secao="cursos"))
+
+    db.session.commit()
+    flash("Curso atualizado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="cursos"))
+
+@app.route("/admin/cursos/<int:curso_id>/remover", methods=["POST"])
+@login_required
+def admin_cursos_remover(curso_id):
+    curso = db.session.get(Curso, curso_id)
+    if not curso:
+        flash("Curso não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="cursos"))
+
+    if curso.imagem_capa:
+        caminho_arquivo = os.path.join(app.root_path, "static", curso.imagem_capa)
+        if os.path.exists(caminho_arquivo):
+            os.remove(caminho_arquivo)
+
+    db.session.delete(curso)
+    db.session.commit()
+    flash("Curso removido!", "sucesso")
+    return redirect(url_for("admin_painel", secao="cursos"))
+
+#---/ Seção Teatro /---#
+
+@app.route("/admin/teatro/adicionar", methods=["POST"])
+@login_required
+def admin_teatro_adicionar():
+    nome = request.form.get("nome", "").strip()
+    if not nome:
+        flash("O nome é obrigatório.", "erro")
+        return redirect(url_for("admin_painel", secao="cursos"))
+
+    max_ordem = db.session.query(db.func.max(SubtipoTeatro.ordem)).scalar() or 0
+    novo = SubtipoTeatro(
+        nome=nome,
+        valor=request.form.get("valor", "").strip(),
+        duracao=request.form.get("duracao", "").strip(),
+        turmas=request.form.get("turmas", "").strip(),
+        ordem=max_ordem + 1
+    )
+    db.session.add(novo)
+    db.session.commit()
+    flash("Curso de teatro adicionado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="cursos"))
+
+@app.route("/admin/teatro/<int:subtipo_id>/editar", methods=["POST"])
+@login_required
+def admin_teatro_editar(subtipo_id):
+    subtipo = db.session.get(SubtipoTeatro, subtipo_id)
+    if not subtipo:
+        flash("Curso não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="cursos"))
+
+    subtipo.nome    = request.form.get("nome", "").strip()
+    subtipo.valor   = request.form.get("valor", "").strip()
+    subtipo.duracao = request.form.get("duracao", "").strip()
+    subtipo.turmas  = request.form.get("turmas", "").strip()
+    db.session.commit()
+    flash("Curso de teatro atualizado!", "sucesso")
+    return redirect(url_for("admin_painel", secao="cursos"))
+
+@app.route("/admin/teatro/<int:subtipo_id>/remover", methods=["POST"])
+@login_required
+def admin_teatro_remover(subtipo_id):
+    subtipo = db.session.get(SubtipoTeatro, subtipo_id)
+    if not subtipo:
+        flash("Tipo não encontrado.", "erro")
+        return redirect(url_for("admin_painel", secao="cursos"))
+
+    db.session.delete(subtipo)
+    db.session.commit()
+    flash("Curso de teatro removido!", "sucesso")
+    return redirect(url_for("admin_painel", secao="cursos"))
+
 
 #--- Página de alterar senha do admin ---#
 

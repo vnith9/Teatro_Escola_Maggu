@@ -62,3 +62,25 @@ class BotaoParceria(db.Model):
     rotulo = db.Column(db.String(100), nullable=False)
     url = db.Column(db.String(300), nullable=False)
     ordem = db.Column(db.Integer, default=0)
+
+class Curso(db.Model):
+    __tablename__ = "cursos"
+
+    id      = db.Column(db.Integer, primary_key=True)
+    nome    = db.Column(db.String(150), nullable=False)
+    slug    = db.Column(db.String(150), unique=True, nullable=False)
+    valor   = db.Column(db.String(100), default="")
+    duracao = db.Column(db.String(100), default="")
+    turmas      = db.Column(db.Text, default="")
+    imagem_capa = db.Column(db.String(255), default="")
+    ordem       = db.Column(db.Integer, default=0)
+
+class SubtipoTeatro(db.Model):
+    __tablename__ = "subtipos_teatro"
+
+    id      = db.Column(db.Integer, primary_key=True)
+    nome    = db.Column(db.String(150), nullable=False)
+    valor   = db.Column(db.String(100), default="")
+    duracao = db.Column(db.String(100), default="")
+    turmas  = db.Column(db.Text, default="")
+    ordem   = db.Column(db.Integer, default=0)

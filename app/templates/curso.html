@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ curso.nome }} — Teatro Escola Maggu{% endblock %}
+
+{% block conteudo %}
+<!--Página reutilizada para cada curso(Exceto Teatro)-->
+<section id="curso-detalhe">
+    <div class="container">
+
+        <a href="{{ url_for('lista_cursos') }}" class="curso-voltar">&#8592; Todos os cursos</a>
+
+        <h1 class="curso-titulo">{{ curso.nome }}</h1>
+
+        {% if curso.valor or curso.duracao %}
+        <div class="curso-info-grid">
+            {% if curso.valor %}
+            <div class="curso-info-item">
+                <span class="curso-info-label">Investimento</span>
+                <span class="curso-info-valor">{{ curso.valor }}</span>
+            </div>
+            {% endif %}
+
+            {% if curso.duracao %}
+            <div class="curso-info-item">
+                <span class="curso-info-label">Duração</span>
+                <span class="curso-info-valor">{{ curso.duracao }}</span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if curso.turmas %}
+        <div class="curso-turmas">
+            <h2 class="curso-turmas-titulo">Turmas & Horários</h2>
+            <p class="curso-turmas-texto">{{ curso.turmas }}</p>
+        </div>
+        {% endif %}
+
+        {% if config.get("whatsapp_link") %}
+        <div class="curso-matricula">
+            <button type="button"
+                    class="btn-matricular"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalMatricula"
+                    data-whatsapp="{{ config['whatsapp_link'] }}">
+                Quero me matricular
+            </button>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

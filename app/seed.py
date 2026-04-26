@@ -6,6 +6,9 @@ from models import db, Admin, Configuracao
 username = os.getenv("ADMIN_USERNAME")
 password = os.getenv("ADMIN_PASSWORD")
 
+if not username or not password:
+    raise RuntimeError("Configure ADMIN_USERNAME e ADMIN_PASSWORD no .env antes de rodar o seed.")
+
 with app.app_context():
     if not Admin.query.filter_by(username="admin").first():  #Se não existir usuário com nome admin, cria um na tabela Admin e configura a senha.
 
@@ -18,11 +21,4 @@ with app.app_context():
         print("Admin criado com sucesso!")
     else:
         print("Admin já existe.")
-
-    if not Configuracao.query.filter_by(chave="hero_img").first():
         
-        db.session.add(Configuracao(chave="hero_img", valor=None))
-        db.session.commit()
-        print("Configuração hero_img criada!")
-    else:
-        print("hero_img já existe.")

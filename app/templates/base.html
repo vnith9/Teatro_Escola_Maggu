@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block titulo %}Teatro Escola Maggu{% endblock %}</title>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+
+    <!--Bootstrap CSS-->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+
+    <!--Google Fonts-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lato:wght@400;700;900&display=swap">
+
+    <!--Bootstrap Icons-->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!--Meu CSS-->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="navbar-principal">
+        <div class="container-fluid">
+
+            <a class="navbar-brand" href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='img/logo_maggu.png') }}"
+                     alt="Teatro Escola Maggu"
+                     class="logo-navbar">
+            </a>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menu-nav"
+                    aria-controls="menu-nav"
+                    aria-expanded="false"
+                    aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menu-nav">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item"><a class="nav-link" href="https://webradiomaggu.toquem.com/" target="_blank" rel="noopener noreferrer">Web Rádio Maggu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#sobre">Sobre</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('lista_cursos') }}">Cursos & Oficinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#galeria">Galeria</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#parcerias">Parcerias</a></li>
+
+                    {% if config.get("whatsapp_link") %}
+                    <li class="nav-item ms-2">
+                        <a class="btn-contato-nav"
+                           href="{{ config['whatsapp_link'] }}"
+                           target="_blank" rel="noopener noreferrer">
+                           <i class="bi bi-whatsapp"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if config.get("maps_link") %}
+                    <li class="nav-item ms-2">
+                        <a class="btn-localizacao-nav"
+                           href="{{ config['maps_link'] }}"
+                           target="_blank" rel="noopener noreferrer">
+                           <i class="bi bi-geo-alt-fill"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item ms-2">
+                        <a class="btn-login-nav" href="{{ url_for('login') }}">
+                           <i class="bi bi-person-fill"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </nav>
+
+    {% block conteudo %}{% endblock %}
+
+    <!--Formulário de matrícula-->
+    <div class="modal fade" id="modalMatricula" tabindex="-1" aria-labelledby="modalMatriculaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-matricula">
+
+                <div class="modal-header modal-matricula-header">
+                    <h5 class="modal-title modal-matricula-titulo" id="modalMatriculaLabel">
+                        Solicitar Matrícula
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="modal-matricula-subtitulo">Preencha seus dados e enviaremos pelo WhatsApp.</p>
+                    <form id="formMatricula" novalidate>
+
+                        <div class="mb-3">
+                            <label for="matriculaNome" class="form-label modal-matricula-label">Nome completo *</label>
+                            <input type="text" class="form-control modal-matricula-input" id="matriculaNome"
+                                   placeholder="Seu nome completo" required>
+                            <div class="invalid-feedback">Por favor, informe seu nome.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="matriculaTelefone" class="form-label modal-matricula-label">Telefone de contato *</label>
+                            <input type="tel" class="form-control modal-matricula-input" id="matriculaTelefone"
+                                   placeholder="(00) 00000-0000" required>
+                            <div class="invalid-feedback">Por favor, informe seu telefone de contato.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="matriculaEmail" class="form-label modal-matricula-label">E-mail *</label>
+                            <input type="email" class="form-control modal-matricula-input" id="matriculaEmail"
+                                   placeholder="seuemail@exemplo.com" required>
+                            <div class="invalid-feedback">Por favor, informe seu e-mail.</div>
+                        </div>
+
+                                                <div class="row g-2 mb-3">
+                            <div class="col-8">
+                                <label for="matriculaRua" class="form-label modal-matricula-label">Rua *</label>
+                                <input type="text" class="form-control modal-matricula-input" id="matriculaRua"
+                                       placeholder="Nome da rua" required>
+                                <div class="invalid-feedback">Informe a rua.</div>
+                            </div>
+                            <div class="col-4">
+                                <label for="matriculaNumero" class="form-label modal-matricula-label">Número *</label>
+                                <input type="text" class="form-control modal-matricula-input" id="matriculaNumero"
+                                       placeholder="Nº" required>
+                                <div class="invalid-feedback">Informe o número.</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="matriculaBairro" class="form-label modal-matricula-label">Bairro *</label>
+                                <input type="text" class="form-control modal-matricula-input" id="matriculaBairro"
+                                       placeholder="Seu bairro" required>
+                                <div class="invalid-feedback">Informe o bairro.</div>
+                            </div>
+                            <div class="col-6">
+                                <label for="matriculaCidade" class="form-label modal-matricula-label">Cidade *</label>
+                                <input type="text" class="form-control modal-matricula-input" id="matriculaCidade"
+                                       placeholder="Sua cidade" required>
+                                <div class="invalid-feedback">Informe a cidade.</div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+
+                <div class="modal-footer modal-matricula-footer">
+                    <button type="button" class="btn modal-matricula-btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn modal-matricula-btn-enviar" id="btnEnviarMatricula">
+                        <i class="bi bi-whatsapp"></i> Enviar pelo WhatsApp
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    {% block rodape %}
+    <footer class="rodape-site">
+        <div class="rodape-conteudo">
+            {% if config.get("rodape_telefone") %}
+            <p class="rodape-info">&#128222; {{ config["rodape_telefone"] }}</p>
+            {% endif %}
+            {% if config.get("rodape_endereco") %}
+            <p class="rodape-info">&#128205; {{ config["rodape_endereco"] }}</p>
+            {% endif %}
+            {% if config.get("rodape_horario") %}
+            <p class="rodape-info">&#128336; {{ config["rodape_horario"] }}</p>
+            {% endif %}
+        </div>
+        <a class="rodape-topo" href="#">&#8679; Voltar ao topo</a>
+    </footer>
+    {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous">
+    </script>
+
+    <script>
+    <!--Scripts-->
+    (function () {
+        const modal = document.getElementById('modalMatricula');
+        if (!modal) return;
+
+        let whatsappLink = '';
+
+        modal.addEventListener('show.bs.modal', function (event) {
+            const btn = event.relatedTarget;
+            whatsappLink = btn ? btn.dataset.whatsapp || '' : '';
+            document.getElementById('formMatricula').classList.remove('was-validated');
+        });
+
+        modal.addEventListener('hidden.bs.modal', function () {
+            document.getElementById('formMatricula').reset();
+        });
+
+        document.getElementById('btnEnviarMatricula').addEventListener('click', function () {
+            const nome     = document.getElementById('matriculaNome').value.trim();
+            const telefone = document.getElementById('matriculaTelefone').value.trim();
+            const email    = document.getElementById('matriculaEmail').value.trim();
+            const rua      = document.getElementById('matriculaRua').value.trim();
+            const numero   = document.getElementById('matriculaNumero').value.trim();
+            const bairro   = document.getElementById('matriculaBairro').value.trim();
+            const cidade   = document.getElementById('matriculaCidade').value.trim();
+
+            if (!nome || !telefone || !email || !rua || !numero || !bairro || !cidade) {
+                document.getElementById('formMatricula').classList.add('was-validated');
+                return;
+            }
+
+            const endereco = `${rua}, ${numero}, ${bairro}, ${cidade}`;
+
+            let mensagem = `Olá! Gostaria de solicitar minha matrícula na Teatro Escola Maggu.\n\n`;
+            mensagem += `Nome: ${nome}\n`;
+            mensagem += `Telefone: ${telefone}\n`;
+            mensagem += `E-mail: ${email}\n`;
+            mensagem += `Endereço: ${endereco}\n`;
+
+            const url = whatsappLink + '?text=' + encodeURIComponent(mensagem);
+            window.open(url, '_blank', 'noopener,noreferrer');
+
+            bootstrap.Modal.getInstance(modal).hide();
+        });
+    })();
+    </script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

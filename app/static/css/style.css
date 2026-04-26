@@ -6,6 +6,10 @@
     --vermelho: #8B0000;
 }
 
+body {
+    background-color: #111;
+}
+
 /*--------- Página Inicial ---------*/
 
 /*Navbar*/
@@ -41,8 +45,7 @@
     display: inline-flex;
     align-items: center;
     color: var(--preto) !important;
-    font-weight: 700;
-    font-size: 1.0rem;
+    font-size: 1.2rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     padding: 8px 12px;
@@ -58,7 +61,6 @@
 
 .btn-localizacao-nav {
     display: inline-flex;
-    line-height: 1;
     align-items: center;
     color: var(--preto) !important;
     font-size: 1.2rem;
@@ -74,7 +76,6 @@
 
 .btn-login-nav {
     display: inline-flex;
-    line-height: 1;
     align-items: center;
     color: var(--preto) !important;
     font-size: 1.2rem;
@@ -100,7 +101,7 @@ section#hero {
     background-repeat: no-repeat;
     border-bottom: 2px solid var(--laranja);
 }
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     section#hero { height: 60vh; }
 }
 
@@ -193,7 +194,7 @@ section#destaques {
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .destaque-img   { height: 260px; }
     .destaque-texto-col { padding: 1.5rem; }
 }
@@ -256,11 +257,557 @@ section#sobre {
     border: 2px solid #2a2a2a;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     section#sobre { padding: 3rem 1.2rem; }
     .sobre-texto { font-size: 1rem; }
     .ponto-cultural-bloco { padding: 2.5rem 1.2rem; }
 }
+
+
+
+/*--- Seção Galeria (Página Inicial) ---*/
+
+section#galeria {
+    background-color: #111;
+    padding: 4rem 0 5rem;
+}
+
+.galeria-wrapper {
+    position: relative;
+}
+
+.galeria-seta {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    background-color: rgba(0, 0, 0, 0.55);
+    border: none;
+    color: var(--branco);
+    font-size: 2.5rem;
+    line-height: 1;
+    width: 40px;
+    height: 50px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.galeria-seta:hover { background-color: var(--laranja); }
+.galeria-seta-esq { left: 0; }
+.galeria-seta-dir { right: 0; }
+
+.galeria-carrossel {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 0 1.5rem 1.5rem;
+    cursor: grab;
+    -webkit-overflow-scrolling: touch;
+    user-select: none;
+}
+
+.galeria-carrossel::-webkit-scrollbar { height: 1px; }
+.galeria-carrossel::-webkit-scrollbar-track { background: #1a1a1a; }
+.galeria-carrossel::-webkit-scrollbar-thumb {
+    background: var(--laranja);
+    border-radius: 3px;
+}
+
+.galeria-item {
+    flex-shrink: 0;
+}
+
+.galeria-foto {
+    width: 550px;
+    height: 550px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+    pointer-events: none;
+}
+
+.galeria-videos-carrossel {
+    display: flex;
+    margin-top: 4rem;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 0 1.5rem 1.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.galeria-videos-carrossel::-webkit-scrollbar { display: none; }
+
+.galeria-video-item {
+    flex-shrink: 0;
+}
+
+.galeria-video-item iframe {
+    width: 550px;
+    height: 550px;
+    border-radius: 4px;
+    display: block;
+}
+
+@media (max-width: 767px) {
+    .galeria-foto {
+        width: 240px;
+        height: 165px;
+    }
+    .galeria-video-item iframe {
+        width: 280px;
+        height: 158px;
+    }
+}
+
+/*--- Seção Parcerias (Página Inicial) ---*/
+
+section#parcerias {
+    background-color: #111;
+    padding: 5rem 1.5rem 6rem;
+    text-align: center;
+}
+
+.parcerias-botoes {
+    padding-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 3.5rem;
+}
+
+.btn-parceiro {
+    display: inline-block;
+    background-color: transparent;
+    border: 2px solid var(--laranja);
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 10px 32px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.3s, color 0.3s;
+    min-width: 220px;
+}
+
+.btn-parceiro:hover {
+    background-color: var(--laranja);
+    color: #fff;
+}
+
+.parcerias-logos {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+}
+
+.parceiro-circulo {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 3px solid var(--laranja);
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.parceiro-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 12px;
+}
+
+@media (max-width: 767px) {
+    .parceiro-circulo {
+        width: 100px;
+        height: 100px;
+    }
+    .btn-parceiro {
+        min-width: 180px;
+    }
+}
+
+/*----------- Lista de Cursos (/cursos) -----------*/
+
+section#cursos-lista {
+    background-color: #111;
+    padding: 4rem 0 6rem;
+    min-height: 60vh;
+}
+
+.cursos-grid-container {
+    margin-top: 2.5rem;
+}
+
+.card-curso {
+    background-color: #1e1e1e;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-curso:hover {
+    transform: translateY(-4px);
+    border-color: var(--laranja);
+}
+
+.card-curso-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.card-curso-sem-img {
+    width: 100%;
+    height: 220px;
+    background-color: #2a2a2a;
+}
+
+.card-curso-corpo {
+    padding: 1.2rem 1.4rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.card-curso-nome {
+    color: var(--branco);
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+.btn-ver-curso {
+    display: inline-block;
+    background-color: transparent;
+    border: 2px solid var(--laranja);
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 8px 22px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.3s, color 0.3s;
+    margin-top: auto;
+}
+
+.btn-ver-curso:hover {
+    background-color: var(--laranja);
+    color: #fff;
+}
+
+.cursos-vazio {
+    text-align: center;
+    color: #aaa;
+    font-size: 1rem;
+    padding: 4rem 0;
+}
+
+/*----------- Página de Teatro -----------*/
+
+section#teatro-detalhe {
+    background-color: #111;
+    padding: 4rem 1.5rem 8rem;
+    min-height: 70vh;
+    text-align: center;
+}
+
+.card-subtipo {
+    background-color: #1e1e1e;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    height: 100%;
+    transition: border-color 0.25s;
+}
+
+.card-subtipo:hover {
+    border-color: var(--laranja);
+}
+
+.card-subtipo-nome {
+    color: var(--amarelo);
+    font-size: 1.3rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 0;
+}
+
+.card-subtipo-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    justify-content: center;
+}
+
+.divisor-subtipo {
+    border-color: #2a2a2a;
+    margin: 0;
+}
+
+.card-subtipo-turmas-bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.card-subtipo-turmas-bloco .curso-info-label {
+    color: var(--branco);
+}
+
+.card-subtipo-turmas {
+    color: var(--branco);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre-line;
+    opacity: 0.85;
+    margin: 0;
+}
+
+/*----------- Detalhe do Curso (/cursos/<slug>) -----------*/
+
+section#curso-detalhe {
+    background-color: #111;
+    padding: 4rem 1.5rem 8rem;
+    min-height: 70vh;
+    text-align: center;
+}
+
+.curso-voltar {
+    display: inline-block;
+    text-align: left;
+    width: 100%;
+    color: #aaa;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-decoration: none;
+    margin-bottom: 2.5rem;
+    transition: color 0.2s;
+}
+
+.curso-voltar:hover {
+    color: var(--laranja);
+}
+
+.curso-titulo {
+    color: var(--amarelo);
+    font-size: 2.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 2.5rem;
+    line-height: 1.1;
+}
+
+.curso-info-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.curso-info-item {
+    background-color: #1e1e1e;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 1.2rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 180px;
+}
+
+.curso-info-label {
+    color: var(--laranja);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.curso-info-valor {
+    color: var(--branco);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.curso-turmas {
+    margin: 0 auto 3.5rem;
+    max-width: 700px;
+    text-align: center;
+}
+
+.curso-turmas-titulo {
+    color: var(--branco);
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.curso-turmas-texto {
+    color: var(--branco);
+    font-size: 1rem;
+    line-height: 1.8;
+    white-space: pre-line;
+    opacity: 0.85;
+    margin: 0;
+}
+
+.curso-matricula {
+    margin-top: 2rem;
+}
+
+.btn-matricular {
+    display: inline-block;
+    background-color: var(--laranja);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 14px 42px;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-matricular:hover {
+    background-color: #c94415;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 767px) {
+    .curso-titulo { font-size: 1.8rem; }
+    .curso-info-item { min-width: 140px; }
+}
+
+/*----------- Modal Matrícula ------------*/
+
+.modal-matricula {
+    background-color: #1e1e1e;
+    border: 2px solid var(--laranja);
+    border-radius: 6px;
+}
+
+.modal-matricula-header {
+    background-color: var(--laranja);
+    border-bottom: none;
+    padding: 1rem 1.25rem;
+}
+
+.modal-matricula-titulo {
+    color: #fff;
+    font-family: 'Abril Fatface', serif;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+}
+
+.modal-matricula-subtitulo {
+    color: #ccc;
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+}
+
+.modal-matricula-label {
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.3rem;
+}
+
+.modal-matricula-input {
+    background-color: #2a2a2a;
+    border: 1px solid #444;
+    color: var(--branco);
+    border-radius: 4px;
+}
+
+.modal-matricula-input:focus {
+    background-color: #2a2a2a;
+    border-color: var(--laranja);
+    color: var(--branco);
+    box-shadow: 0 0 0 0.2rem rgba(232, 82, 26, 0.25);
+}
+
+.modal-matricula-input[readonly] {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.modal-matricula-footer {
+    border-top: 1px solid #333;
+    padding: 0.75rem 1.25rem;
+}
+
+.modal-matricula-btn-cancelar {
+    background: transparent;
+    border: 1px solid #555;
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.modal-matricula-btn-cancelar:hover {
+    background: #333;
+    color: #fff;
+    border-color: #777;
+}
+
+.modal-matricula-btn-enviar {
+    background-color: #25D366;
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    padding: 0.5rem 1.25rem;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.modal-matricula-btn-enviar:hover {
+    background-color: #1ebe5a;
+    color: #fff;
+}
+
 
 /*---------------------------------------*/
 /*----------- Página de Login -----------*/
@@ -356,104 +903,6 @@ section#sobre {
 
 .voltar-home-logo-link:hover {
     opacity:1.0;
-}
-
-/*--- Seção Galeria (Página Inicial) ---*/
-
-section#galeria {
-    background-color: #111;
-    padding: 4rem 0 5rem;
-}
-
-.galeria-wrapper {
-    position: relative;
-}
-
-.galeria-seta {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 10;
-    background-color: rgba(0, 0, 0, 0.55);
-    border: none;
-    color: var(--branco);
-    font-size: 2.5rem;
-    line-height: 1;
-    width: 40px;
-    height: 50px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.galeria-seta:hover { background-color: var(--laranja); }
-.galeria-seta-esq { left: 0; }
-.galeria-seta-dir { right: 0; }
-
-.galeria-carrossel {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 0 1.5rem 1.5rem;
-    cursor: grab;
-    -webkit-overflow-scrolling: touch;
-    user-select: none;
-}
-
-.galeria-carrossel::-webkit-scrollbar { height: 1px; }
-.galeria-carrossel::-webkit-scrollbar-track { background: #1a1a1a; }
-.galeria-carrossel::-webkit-scrollbar-thumb {
-    background: var(--laranja);
-    border-radius: 3px;
-}
-
-.galeria-item {
-    flex-shrink: 0;
-}
-
-.galeria-foto {
-    width: 550px;
-    height: 550px;
-    object-fit: cover;
-    border-radius: 4px;
-    display: block;
-    pointer-events: none;
-}
-
-.galeria-videos-carrossel {
-    display: flex;
-    margin-top: 4rem;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 0 1.5rem 1.5rem;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-}
-
-.galeria-videos-carrossel::-webkit-scrollbar { display: none; }
-
-.galeria-video-item {
-    flex-shrink: 0;
-}
-
-.galeria-video-item iframe {
-    width: 550px;
-    height: 550px;
-    border-radius: 4px;
-    display: block;
-}
-
-@media (max-width: 768px) {
-    .galeria-foto {
-        width: 240px;
-        height: 165px;
-    }
-    .galeria-video-item iframe {
-        width: 280px;
-        height: 158px;
-    }
 }
 
 
@@ -797,7 +1246,7 @@ section#galeria {
 }
 
 .divisor-admin {
-    border-color: #2a2a2a;
+    border: 1px solid #2a2a2a;
     margin: 0.75rem 0;
 }
 
@@ -819,80 +1268,7 @@ section#galeria {
     transform: translateX(-3px);
 }
 
-/*--- Seção Parcerias (Página Inicial) ---*/
 
-section#parcerias {
-    background-color: #111;
-    padding: 5rem 1.5rem 6rem;
-    text-align: center;
-}
-
-.parcerias-botoes {
-    padding-top: 0.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 3.5rem;
-}
-
-.btn-parceiro {
-    display: inline-block;
-    background-color: transparent;
-    border: 2px solid var(--laranja);
-    color: var(--branco);
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    padding: 10px 32px;
-    border-radius: 4px;
-    text-decoration: none;
-    transition: background-color 0.3s, color 0.3s;
-    min-width: 220px;
-}
-
-.btn-parceiro:hover {
-    background-color: var(--laranja);
-    color: #fff;
-}
-
-.parcerias-logos {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 2.5rem;
-}
-
-.parceiro-circulo {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    border: 3px solid var(--laranja);
-    background-color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    flex-shrink: 0;
-}
-
-.parceiro-logo {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 12px;
-}
-
-@media (max-width: 768px) {
-    .parceiro-circulo {
-        width: 100px;
-        height: 100px;
-    }
-    .btn-parceiro {
-        min-width: 180px;
-    }
-}
 
 /*----------- Rodapé ------------*/
 
@@ -929,4 +1305,49 @@ section#parcerias {
 .rodape-topo:hover {
     opacity: 0.7;
     color: var(--amarelo);
+}
+
+/*----------- Painel Admin — Mobile -----------*/
+
+@media (max-width: 767px) {
+
+    .admin-sidebar {
+        width: 100px;
+        min-width: 100px;
+    }
+
+    .sidebar-topo {
+        padding: 0.75rem 0.5rem;
+        gap: 6px;
+    }
+
+    .logo-sidebar {
+        height: 44px;
+    }
+
+    .sidebar-btn {
+        font-size: 0.72rem;
+        padding: 8px 4px;
+        letter-spacing: 0;
+    }
+
+    .card-admin {
+        margin-left: 0.5rem;
+        margin-right: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+
+    .voltar-home-logo-link-admin {
+        padding-right: 0;
+    }
+
+    .sidebar-titulo {
+        font-size: 0.65rem;
+        letter-spacing: 0.5px;
+    }
+
+    .form-trocar-logo {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }

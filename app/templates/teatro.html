@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block titulo %}Teatro — Teatro Escola Maggu{% endblock %}
+
+{% block conteudo %}
+<section id="teatro-detalhe">
+    <div class="container">
+
+        <a href="{{ url_for('lista_cursos') }}" class="curso-voltar">&#8592; Todos os cursos</a>
+
+        <h1 class="curso-titulo">Teatro</h1>
+
+        {% if subtipos %}
+        <div class="row g-4 justify-content-center">
+            {% for subtipo in subtipos %}
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card-subtipo">
+                    <h3 class="card-subtipo-nome">{{ subtipo.nome }}</h3>
+
+                    {% if subtipo.valor or subtipo.duracao %}
+                    <div class="card-subtipo-info">
+                        {% if subtipo.valor %}
+                        <div class="curso-info-item">
+                            <span class="curso-info-label">Investimento</span>
+                            <span class="curso-info-valor">{{ subtipo.valor }}</span>
+                        </div>
+                        {% endif %}
+                        {% if subtipo.duracao %}
+                        <div class="curso-info-item">
+                            <span class="curso-info-label">Duração</span>
+                            <span class="curso-info-valor">{{ subtipo.duracao }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if subtipo.turmas %}
+                    <hr class="divisor-subtipo">
+                    <div class="card-subtipo-turmas-bloco">
+                        <span class="curso-info-label">Turmas & Horários</span>
+                        <p class="card-subtipo-turmas">{{ subtipo.turmas }}</p>
+                    </div>
+                    <hr class="divisor-subtipo">
+                    {% endif %}
+
+                    {% if config.get("whatsapp_link") %}
+                    <button type="button"
+                            class="btn-matricular"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalMatricula"
+                            data-whatsapp="{{ config['whatsapp_link'] }}">
+                        Quero me matricular
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="cursos-vazio">Nenhum tipo de teatro disponível no momento.</p>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

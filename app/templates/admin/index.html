@@ -32,7 +32,7 @@
 
             <div class="sidebar-topo">
                   <div class="d-flex align-items-center gap-2">
-                        <a href="/" class="voltar-home-logo-link-admin">
+                        <a href="{{ url_for('home') }}" class="voltar-home-logo-link-admin">
                               <img src="{{ url_for('static', filename='img/logo_maggu.png') }}"
                               alt="Teatro Escola Maggu"
                               class="logo-sidebar">
@@ -58,12 +58,16 @@
                         Galeria
                   </button>
 
-                  <button class="sidebar-btn" data-secao="contato_localizacao_horario" onclick="mostrarSecao('contato_localizacao_horario', event)">
-                        Contato e Rodapé
-                  </button>
-
                   <button class="sidebar-btn" data-secao="parcerias" onclick="mostrarSecao('parcerias', event)">
                         Parcerias
+                  </button>
+
+                  <button class="sidebar-btn" data-secao="cursos" onclick="mostrarSecao('cursos', event)">
+                        Cursos & Oficinas
+                  </button>
+
+                  <button class="sidebar-btn" data-secao="contato_localizacao_horario" onclick="mostrarSecao('contato_localizacao_horario', event)">
+                        Contato & Rodapé
                   </button>
 
             </nav>
@@ -74,6 +78,7 @@
 
       </aside>
 
+      <!--Área de editar conteúdo do site-->
       <main class="admin-main">
             <div class="admin-topbar">
                   <span class="admin-usuario">Usuário: {{ current_user.username }}</span>
@@ -94,8 +99,7 @@
             {% endwith %}
 
       
-            <!--As seções. Vão ser trocadas de acordo com o clique-->                  
-      
+            <!--Seção Página inicial-->                  
             <div id="hero" class="painel-secao ativo">
                   <h2 class="subtitulo-admin">Página inicial - Imagem de fundo</h2>
                   <div class="card-admin">
@@ -136,6 +140,7 @@
                   </div>
             </div>
             
+            <!--Seção Destaques-->
             <div id="destaques" class="painel-secao">
                   <h2 class="subtitulo-admin">Destaques</h2>
 
@@ -156,7 +161,7 @@
                   </div>
             
 
-                  <!--Adicionar destaque-->
+                  <!--Seção Destaques-->
                   <div class="card-admin mb-3">
                         <h3 class="card-admin-subtitulo">Adicionar destaque</h3>
                         {% if destaques|length >= 5 %}
@@ -189,9 +194,8 @@
                         {% endif %}
                   </div>
 
-                  <!--Destaques existentes-->
                   {% if destaques %}
-                  <div class="card-admin card-admin-lista">
+                  <div class="card-admin">
                         <h3 class="card-admin-subtitulo">Destaques no slide</h3>
                         {% for destaque in destaques %}
                         <div class="destaque-admin-item">
@@ -260,6 +264,7 @@
             
             </div>
 
+            <!--Seção Sobre-->
             <div id="sobre" class="painel-secao">
                   <h2 class="subtitulo-admin">Nossa História</h2>
                   <div class="card-admin">
@@ -305,6 +310,7 @@
                   </div>
             </div>
 
+            <!--Seção Galeria-->
             <div id="galeria" class="painel-secao">
                   <h2 class="subtitulo-admin">Galeria</h2>
 
@@ -327,7 +333,7 @@
                   </div>
 
                   {% if fotos %}
-                  <div class="card-admin card-admin-lista mb-3">
+                  <div class="card-admin mb-3">
                         <h3 class="card-admin-subtitulo">Fotos na galeria</h3>
                         {% for foto in fotos %}
                         <div class="destaque-admin-item">
@@ -350,7 +356,6 @@
                   </div>
                   {% endif %}
 
-                  <!-- Vídeos -->
                   <div class="card-admin mb-3">
                         <h3 class="card-admin-subtitulo">Adicionar vídeo do YouTube</h3>
                         {% if videos|length >= 10 %}
@@ -370,7 +375,7 @@
                   </div>
 
                   {% if videos %}
-                  <div class="card-admin card-admin-lista">
+                  <div class="card-admin">
                         <h3 class="card-admin-subtitulo">Vídeos na galeria</h3>
                         {% for video in videos %}
                         <div class="destaque-admin-item">
@@ -394,18 +399,18 @@
                   {% endif %}
             </div>
 
-            <!-- Seção: Parcerias -->
+            <!-- Seção Parcerias -->
             <div id="parcerias" class="painel-secao">
                   <h2 class="subtitulo-admin">Parcerias</h2>
 
-                  <!-- Botões de link -->
+                  
                   <div class="card-admin mb-3">
                         <h3 class="card-admin-subtitulo">Adicionar botão de link</h3>
                         <form action="{{ url_for('admin_parcerias_botoes_adicionar') }}" method="POST">
                               <div class="mb-3">
                                     <label class="label-admin">Texto do botão</label>
                                     <input type="text" name="rotulo" class="input-admin mt-1"
-                                          placeholder="Ex: Prefeitura de Fortaleza" required>
+                                          placeholder="Ex: Curso profissionalizante..." required>
                               </div>
                               <div class="mb-3">
                                     <label class="label-admin">Link do site</label>
@@ -417,8 +422,8 @@
                   </div>
 
                   {% if botoes %}
-                  <div class="card-admin card-admin-lista mb-3">
-                        <h3 class="card-admin-subtitulo">Botões cadastrados</h3>
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Botões adicionados</h3>
                         {% for botao in botoes %}
                         <div class="destaque-admin-item">
                               <div class="d-flex gap-3 align-items-start">
@@ -472,8 +477,8 @@
                   </div>
 
                   {% if parceiros %}
-                  <div class="card-admin card-admin-lista">
-                        <h3 class="card-admin-subtitulo">Logos cadastradas</h3>
+                  <div class="card-admin">
+                        <h3 class="card-admin-subtitulo">Logos adicionadas</h3>
                         {% for parceiro in parceiros %}
                         <div class="destaque-admin-item">
                               <div class="d-flex gap-3 align-items-center">
@@ -482,7 +487,7 @@
                                          class="destaque-admin-preview"
                                          style="border-radius: 50%;">
                                     <div class="flex-grow-1">
-                                          <form action="{{ url_for('admin_parcerias_logos_atualizar', parceiro_id=parceiro.id) }}" method="POST" enctype="multipart/form-data" class="d-flex gap-2 mb-2">
+                                          <form action="{{ url_for('admin_parcerias_logos_atualizar', parceiro_id=parceiro.id) }}" method="POST" enctype="multipart/form-data" class="d-flex gap-2 mb-2 form-trocar-logo">
                                                 <input type="file" name="logo" accept="image/*" class="input-admin" required>
                                                 <button type="submit" class="btn-editar-destaque" style="white-space:nowrap;">Trocar logo</button>
                                           </form>
@@ -504,7 +509,7 @@
 
             </div>
 
-            <!-- Seção: Contato e Rodapé -->
+            <!-- Seção Contato e Rodapé -->
             <div id="contato_localizacao_horario" class="painel-secao">
                   <h2 class="subtitulo-admin">Contato e Rodapé</h2>
 
@@ -529,7 +534,7 @@
                         </form>
                   </div>
 
-                  <!-- Card 2: Informações do Rodapé -->
+
                   <div class="card-admin">
                         <h3 class="card-admin-subtitulo">Informações do rodapé</h3>
                         <p class="label-admin">Telefone, endereço e horário exibidos no rodapé do site.</p>
@@ -549,17 +554,223 @@
                               <div class="mb-3">
                                     <label class="label-admin">Horário de funcionamento</label>
                                     <input type="text" name="rodape_horario" class="input-admin d-block mt-1"
-                                           placeholder="Seg a Sex: 8h às 18h"
+                                           placeholder="Das 8h às 18h"
                                            value="{{ config.get('rodape_horario', '') }}">
                               </div>
                               <button type="submit" class="btn-salvar">Salvar rodapé</button>
                         </form>
                   </div>
+            </div>
+            
+            <!--Seção Cursos & Oficinas-->
+            <div id="cursos" class="painel-secao">
+                  <h2 class="subtitulo-admin">Cursos & Oficinas</h2>
+
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Adicionar curso ou oficina(Exceto Teatro)</h3>
+                        <form action="{{ url_for('admin_cursos_adicionar') }}" method="POST" enctype="multipart/form-data">
+                              <div class="mb-3">
+                                    <label class="label-admin">Nome</label>
+                                    <input type="text" name="nome" class="input-admin mt-1"
+                                          placeholder="Ex: Teatro" required>
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Imagem de capa</label>
+                                    <input type="file" name="imagem_capa" class="input-admin mt-1" accept="image/*">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Valor</label>
+                                    <input type="text" name="valor" class="input-admin mt-1"
+                                          placeholder="Ex: R$ 80,00/mês">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Duração</label>
+                                    <input type="text" name="duracao" class="input-admin mt-1"
+                                          placeholder="Ex: 3 meses">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Turmas e horários</label>
+                                    <textarea name="turmas" class="input-admin mt-1" rows="4"
+                                          placeholder="Ex: Turma A — Terça e Quinta, 14h às 16h&#10;Turma B — Sábado, 9h às 11h"></textarea>
+                              </div>
+                              <button type="submit" class="btn-salvar">Adicionar curso</button>
+                        </form>
+                  </div>
+
+                  {% if cursos %}
+                  <div class="card-admin">
+                        <h3 class="card-admin-subtitulo">Cursos cadastrados</h3>
+                        {% for curso in cursos %}
+                        <div class="destaque-admin-item">
+                              <div class="d-flex gap-3 align-items-start mb-2">
+                                    <div class="flex-grow-1">
+                                          <p style="font-weight:700; color:#F5F0E8; font-size:0.9rem; margin-bottom:2px;">{{ curso.nome }}</p>
+                                          {% if curso.valor %}
+                                          <p style="font-size:0.78rem; color:var(--amarelo); margin-bottom:4px;">{{ curso.valor }}</p>
+                                          {% endif %}
+                                          <div class="d-flex gap-2 mt-2">
+                                                <button class="btn-editar-destaque"
+                                                      data-bs-toggle="collapse"
+                                                      data-bs-target="#edit-curso-{{ curso.id }}">Editar</button>
+                                          </div>
+                                          <form action="{{ url_for('admin_cursos_remover', curso_id=curso.id) }}" method="POST"
+                                                onsubmit="return confirm('Remover este curso?')">
+                                                <button type="submit" class="btn-remover-destaque">Remover</button>
+                                          </form>
+                                    </div>
+                              </div>
+                              <div id="edit-curso-{{ curso.id }}" class="collapse">
+                                    <form action="{{ url_for('admin_cursos_editar', curso_id=curso.id) }}" method="POST"
+                                          class="edit-form-destaque" enctype="multipart/form-data">
+                                          <div class="mb-2">
+                                                <label class="label-admin">Nome</label>
+                                                <input type="text" name="nome" class="input-admin mt-1"
+                                                      value="{{ curso.nome }}" required>
+                                          </div>
+                                          <div class="mb-2">
+                                                <label class="label-admin">Imagem de capa</label>
+                                                {% if curso.imagem_capa %}
+                                                <img src="{{ url_for('static', filename=curso.imagem_capa) }}"
+                                                     style="max-width:120px; border-radius:4px; display:block; margin-bottom:6px;">
+                                                {% endif %}
+                                                <input type="file" name="imagem_capa" class="input-admin mt-1" accept="image/*">
+                                          </div>
+                                          <div class="mb-2">
+                                                <label class="label-admin">Valor</label>
+                                                <input type="text" name="valor" class="input-admin mt-1"
+                                                      value="{{ curso.valor }}">
+                                          </div>
+                                          <div class="mb-2">
+                                                <label class="label-admin">Duração</label>
+                                                <input type="text" name="duracao" class="input-admin mt-1"
+                                                      value="{{ curso.duracao }}">
+                                          </div>
+                                          <div class="mb-2">
+                                                <label class="label-admin">Turmas e horários</label>
+                                                <textarea name="turmas" class="input-admin mt-1" rows="4">{{ curso.turmas }}</textarea>
+                                          </div>
+                                          <button type="submit" class="btn-salvar">Salvar alterações</button>
+                                    </form>
+                              </div>
+                        </div>
+                        {% if not loop.last %}<hr class="divisor-admin">{% endif %}
+                        {% endfor %}
+                  </div>
+                  {% else %}
+                  <div class="card-admin">
+                        <p class="sem-imagem">Nenhum curso cadastrado ainda.</p>
+                  </div>
+                  {% endif %}
+
+                  <hr class="divisor-admin mt-4 mb-4">
+                  <h2 class="subtitulo-admin">Cursos de Teatro</h2>
+
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Imagem de capa do card Teatro</h3>
+                        <form action="{{ url_for('admin_upload_imagem') }}" method="POST" enctype="multipart/form-data">
+                              <input type="hidden" name="secao" value="teatro_capa">
+                              <input type="hidden" name="chave" value="teatro_capa_img">
+                              <input type="hidden" name="largura" value="800">
+                              {% if config.get('teatro_capa_img') %}
+                              <img src="{{ url_for('static', filename=config['teatro_capa_img']) }}"
+                                   style="max-width:160px; border-radius:4px; display:block; margin-bottom:8px;">
+                              {% endif %}
+                              <input type="file" name="imagem" class="input-admin mt-1 mb-3" accept="image/*">
+                              <button type="submit" class="btn-salvar">Salvar imagem</button>
+                        </form>
+                  </div>
+
+                  <div class="card-admin mb-3">
+                        <h3 class="card-admin-subtitulo">Adicionar curso de teatro</h3>
+                        <form action="{{ url_for('admin_teatro_adicionar') }}" method="POST">
+                              <div class="mb-3">
+                                    <label class="label-admin">Nome</label>
+                                    <input type="text" name="nome" class="input-admin mt-1"
+                                          placeholder="Ex: Teatro Infantil" required>
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Valor</label>
+                                    <input type="text" name="valor" class="input-admin mt-1"
+                                          placeholder="Ex: R$ 80,00/mês">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Duração</label>
+                                    <input type="text" name="duracao" class="input-admin mt-1"
+                                          placeholder="Ex: 3 meses">
+                              </div>
+                              <div class="mb-3">
+                                    <label class="label-admin">Turmas e horários</label>
+                                    <textarea name="turmas" class="input-admin mt-1" rows="4"
+                                          placeholder="Ex: Turma A — Terça e Quinta, 14h às 16h&#10;Turma B — Sábado, 9h às 11h"></textarea>
+                              </div>
+                              <button type="submit" class="btn-salvar">Adicionar curso</button>
+                        </form>
+                  </div>
+
+                  {% if subtipos_teatro %}
+                  <div class="card-admin">
+                        <h3 class="card-admin-subtitulo">Cursos cadastrados</h3>
+                        {% for subtipo in subtipos_teatro %}
+                        <div class="destaque-admin-item">
+                              <div class="d-flex gap-3 align-items-start mb-2">
+                                    <div class="flex-grow-1">
+                                          <p style="font-weight:700; color:#F5F0E8; font-size:0.9rem; margin-bottom:2px;">{{ subtipo.nome }}</p>
+                                          {% if subtipo.valor %}
+                                          <p style="font-size:0.78rem; color:var(--amarelo); margin-bottom:4px;">{{ subtipo.valor }}</p>
+                                          {% endif %}
+                                          <div class="d-flex gap-2 mt-2">
+                                                <button class="btn-editar-destaque"
+                                                      data-bs-toggle="collapse"
+                                                      data-bs-target="#edit-subtipo-{{ subtipo.id }}">Editar</button>
+                                          </div>
+                                          <form action="{{ url_for('admin_teatro_remover', subtipo_id=subtipo.id) }}" method="POST"
+                                                onsubmit="return confirm('Remover este curso?')">
+                                                <button type="submit" class="btn-remover-destaque">Remover</button>
+                                          </form>
+                                    </div>
+                              </div>
+                              <div id="edit-subtipo-{{ subtipo.id }}" class="collapse">
+                                    <form action="{{ url_for('admin_teatro_editar', subtipo_id=subtipo.id) }}" method="POST"
+                                          class="edit-form-destaque">
+                                          <div class="mb-2">
+                                                <label class="label-admin">Nome</label>
+                                                <input type="text" name="nome" class="input-admin mt-1"
+                                                      value="{{ subtipo.nome }}" required>
+                                          </div>
+                                          <div class="mb-2">
+                                                <label class="label-admin">Valor</label>
+                                                <input type="text" name="valor" class="input-admin mt-1"
+                                                      value="{{ subtipo.valor }}">
+                                          </div>
+                                          <div class="mb-2">
+                                                <label class="label-admin">Duração</label>
+                                                <input type="text" name="duracao" class="input-admin mt-1"
+                                                      value="{{ subtipo.duracao }}">
+                                          </div>
+                                          <div class="mb-2">
+                                                <label class="label-admin">Turmas e horários</label>
+                                                <textarea name="turmas" class="input-admin mt-1" rows="4">{{ subtipo.turmas }}</textarea>
+                                          </div>
+                                          <button type="submit" class="btn-salvar">Salvar alterações</button>
+                                    </form>
+                              </div>
+                        </div>
+                        {% if not loop.last %}<hr class="divisor-admin">{% endif %}
+                        {% endfor %}
+                  </div>
+                  {% else %}
+                  <div class="card-admin">
+                        <p class="sem-imagem">Nenhum curso de teatro cadastrado ainda.</p>
+                  </div>
+                  {% endif %}
+
+
 
             </div>
 
       </main>
       
+      <!--Scripts-->
       <script>
             //Esconde tudo
             function mostrarSecao(id, event) {

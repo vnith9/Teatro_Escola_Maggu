@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cursos & Oficinas — Teatro Escola Maggu{% endblock %}
+
+{% block conteudo %}
+<!--Página dos cursos de teatro-->
+<section id="cursos-lista">
+    <h2 class="titulo-secao">Cursos & Oficinas</h2>
+
+    <div class="container cursos-grid-container">
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card-curso">
+                    {% if config.get('teatro_capa_img') %}
+                    <img src="{{ url_for('static', filename=config['teatro_capa_img']) }}"
+                         alt="Teatro" 
+                         class="card-curso-img" 
+                         loading="lazy">
+                    {% else %}
+                    <div class="card-curso-sem-img"></div>
+                    {% endif %}
+                    <div class="card-curso-corpo">
+                        <h3 class="card-curso-nome">Teatro</h3>
+                        <a href="{{ url_for('pagina_teatro') }}" class="btn-ver-curso">Ver curso</a>
+                    </div>
+                </div>
+            </div>
+
+            {% for curso in cursos %}
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card-curso">
+                    {% if curso.imagem_capa %}
+                    <img src="{{ url_for('static', filename=curso.imagem_capa) }}"
+                         alt="{{ curso.nome }}"
+                         class="card-curso-img"
+                         loading="lazy">
+                    {% else %}
+                    <div class="card-curso-sem-img"></div>
+                    {% endif %}
+                    <div class="card-curso-corpo">
+                        <h3 class="card-curso-nome">{{ curso.nome }}</h3>
+                        <a href="{{ url_for('pagina_curso', slug=curso.slug) }}" class="btn-ver-curso">Ver curso</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
