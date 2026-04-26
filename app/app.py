@@ -2,7 +2,7 @@ import os
 import unicodedata
 import re
 from urllib.parse import urlparse, parse_qs
-from flask import Flask, render_template, redirect, url_for, request, flash
+from flask import Flask, render_template, redirect, url_for, request, flash, send_from_directory
 from dotenv import load_dotenv
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from PIL import Image, UnidentifiedImageError
@@ -139,6 +139,10 @@ def pagina_curso(slug):
     config = {c.chave: c.valor for c in Configuracao.query.all()}
     curso = Curso.query.filter_by(slug=slug).first_or_404()
     return render_template("curso.html", config=config, curso=curso)
+
+@app.route("/robots.txt")
+def robots():
+    return send_from_directory(app.static_folder, "robots.txt")
 
 @app.route("/")
 def home():
